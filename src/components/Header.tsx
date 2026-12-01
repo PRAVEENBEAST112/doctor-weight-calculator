@@ -76,7 +76,7 @@ export default function Header({
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300/30 to-sky-500/30 ring-2 ring-white/80 shadow-md backdrop-blur-sm">
               <svg
                 viewBox="0 0 36 34"
-                className="h-6 w-6 text-white drop-shadow"
+                className="animate-heartbeat h-6 w-6 text-white drop-shadow"
                 fill="none"
               >
                 <path
@@ -113,7 +113,9 @@ export default function Header({
             className="relative flex h-9 shrink-0 items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-2 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
           >
             <Bell className="h-3.5 w-3.5 text-sky-100" />
-            <span className="text-[11px] font-bold tabular-nums">{totalChecksCount}</span>
+            {totalChecksCount > 0 && (
+              <span className="text-[11px] font-bold tabular-nums">{totalChecksCount}</span>
+            )}
             {hasUnreadNotification && (
               <span className="absolute -right-1 -top-1 flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
@@ -196,9 +198,11 @@ export default function Header({
           >
             <div className="relative flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
               <ClipboardList className="h-4 w-4 text-white" />
-              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[9px] font-extrabold text-slate-900 shadow">
-                {totalChecksCount}
-              </span>
+              {totalChecksCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[9px] font-extrabold text-slate-900 shadow">
+                  {totalChecksCount}
+                </span>
+              )}
             </div>
             <span className="text-[10px] font-semibold text-white/95">
               History

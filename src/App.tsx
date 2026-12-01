@@ -428,15 +428,17 @@ export default function App() {
             >
               <div className="relative">
                 <Clock className="h-4 w-4" />
-                <span
-                  className={`absolute -right-3.5 -top-1.5 rounded-full px-1 text-[8px] font-extrabold tabular-nums transition-colors ${
-                    activeTab === 'history'
-                      ? 'bg-amber-300 text-slate-900'
-                      : 'bg-[#0a5ba6] text-white'
-                  }`}
-                >
-                  {totalChecksCount}
-                </span>
+                {totalChecksCount > 0 && (
+                  <span
+                    className={`absolute -right-3.5 -top-1.5 rounded-full px-1 text-[8px] font-extrabold tabular-nums transition-colors ${
+                      activeTab === 'history'
+                        ? 'bg-amber-300 text-slate-900'
+                        : 'bg-[#0a5ba6] text-white'
+                    }`}
+                  >
+                    {totalChecksCount}
+                  </span>
+                )}
               </div>
               <span className="mt-0.5 text-[10px] font-extrabold">History</span>
             </button>

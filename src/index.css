@@ -63,3 +63,26 @@
 .animate-slide-in-left {
   animation: slideInFromLeft 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes heartbeatPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.14);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.09);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+.animate-heartbeat {
+  animation: heartbeatPulse 1.8s ease-in-out infinite;
+}
