@@ -314,8 +314,8 @@ export default function App() {
   return (
     <div className="flex min-h-dvh w-full justify-center bg-gradient-to-b from-[#dcebfb] via-[#eaf3fc] to-[#dfeefb]">
       <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden">
-        {/* Scrollable App Content */}
-        <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-3">
+        {/* Pinned Top Header */}
+        <div className="z-30 shrink-0 bg-[#05356c] pt-[env(safe-area-inset-top)]">
           <Header
             activeTab={activeTab}
             activeSubFocus={activeSubFocus}
@@ -325,7 +325,10 @@ export default function App() {
             onSelectTab={handleSelectTab}
             onSelectSubFocus={setActiveSubFocus}
           />
+        </div>
 
+        {/* Scrollable App Content */}
+        <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-3">
           <main className="px-3 pt-3">
             <div
               key={activeTab}
