@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import {
   Check,
   Database,
-  Download,
   Eye,
   Plus,
   Ruler,
@@ -69,29 +68,6 @@ export default function SettingsView({
     setNewTargetWeight('')
     setShowAddForm(false)
     triggerToast('Patient profile saved & activated')
-  }
-
-  const exportFullBackupJson = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      app: 'DOCTOR WEIGHT Calculator',
-      totalChecksCount,
-      settings,
-      profiles,
-      history,
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'doctor-weight-backup.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    triggerToast('Backup JSON downloaded')
   }
 
   const activeProfile = profiles.find((p) => p.id === settings.activeProfileId)
@@ -485,7 +461,7 @@ export default function SettingsView({
               History Tracking &amp; Data Management
             </h2>
             <p className="text-xs font-medium text-slate-500">
-              Manage check-count logging ({totalChecksCount} checks recorded) and export backups
+              Manage check-count logging ({totalChecksCount} checks recorded)
             </p>
           </div>
         </div>
@@ -531,16 +507,7 @@ export default function SettingsView({
             />
           </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button
-              type="button"
-              onClick={exportFullBackupJson}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-extrabold text-[#0a5ba6] transition hover:bg-sky-100"
-            >
-              <Download className="h-4 w-4" />
-              Download Full JSON Backup
-            </button>
-
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
             {!confirmReset ? (
               <button
                 type="button"

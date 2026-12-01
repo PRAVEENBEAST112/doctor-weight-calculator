@@ -17,6 +17,7 @@ import {
   Table2,
   Target,
   UserCheck,
+  X,
 } from 'lucide-react'
 import {
   formatHeight,
@@ -74,6 +75,7 @@ export default function CalculatorHome({
   const [weightStr, setWeightStr] = useState(
     isImperial ? (weightKg * 2.20462).toFixed(1) : String(weightKg)
   )
+  const [showStepsModal, setShowStepsModal] = useState(false)
 
   useEffect(() => {
     setAgeStr(String(age))
@@ -458,7 +460,21 @@ export default function CalculatorHome({
             </div>
           </div>
 
-          {/* Card B: +10% Weight */}
+          {/* Card B: Current Weight */}
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#bfe1f9] bg-[#dff0fc] px-1.5 py-2.5 text-center">
+            <div className="flex h-6 w-7 items-center justify-center rounded-md bg-white/80 text-[#0c5699]">
+              <Scale className="h-3.5 w-3.5" />
+            </div>
+            <span className="mt-1.5 whitespace-nowrap text-[9.5px] font-bold leading-tight text-[#0f345b]">
+              Current Weight
+            </span>
+            <div className="mt-1.5 text-[15px] font-extrabold leading-none text-[#082444] tabular-nums">
+              {formatWeightNumber(result.currentWeightKg, settings.unitSystem)}{' '}
+              <span className="text-[10px] font-bold">{unitLabel}</span>
+            </div>
+          </div>
+
+          {/* Card C: +10% Weight */}
           <div className="flex flex-col items-center justify-between rounded-2xl border border-[#f5dfa3] bg-[#fff3cf] px-1.5 py-2.5 text-center">
             <span className="rounded-full bg-[#f59e0b] px-2 py-0.5 text-[9px] font-extrabold text-white">
               +10%
@@ -468,20 +484,6 @@ export default function CalculatorHome({
             </span>
             <div className="mt-1 text-[15px] font-extrabold leading-none text-[#6b3406] tabular-nums">
               {formatWeightNumber(result.plus10WeightKg, settings.unitSystem)}{' '}
-              <span className="text-[10px] font-bold">{unitLabel}</span>
-            </div>
-          </div>
-
-          {/* Card C: Current Weight */}
-          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#bfe1f9] bg-[#dff0fc] px-1.5 py-2.5 text-center">
-            <div className="flex h-6 w-7 items-center justify-center rounded-md bg-white/80 text-[#0c5699]">
-              <Scale className="h-3.5 w-3.5" />
-            </div>
-            <span className="mt-1 text-[10px] font-bold leading-tight text-[#0f345b]">
-              Current Weight
-            </span>
-            <div className="mt-1 text-[15px] font-extrabold leading-none text-[#082444] tabular-nums">
-              {formatWeightNumber(result.currentWeightKg, settings.unitSystem)}{' '}
               <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
@@ -509,34 +511,23 @@ export default function CalculatorHome({
           </div>
         </div>
 
-        {/* Summary Pill Strip */}
-        <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[10px] font-bold">
-          <div className="flex-1 rounded-xl bg-[#e9f2fb] px-2 py-1.5 text-center text-[#102e52] tabular-nums">
-            Ideal :{' '}
-            <span className="font-extrabold">
-              {formatWeight(result.idealWeightKg, settings.unitSystem)}
-            </span>
-            <span className="mx-1.5 text-slate-400">|</span>
-            +10% :{' '}
-            <span className="font-extrabold">
-              {formatWeight(result.plus10WeightKg, settings.unitSystem)}
-            </span>
-          </div>
-          <div className="rounded-xl bg-[#e2effc] px-2.5 py-1.5 text-center text-[#0b2b50] tabular-nums">
-            Current :{' '}
-            <span className="font-extrabold">
-              {formatWeight(result.currentWeightKg, settings.unitSystem)}
-            </span>
-          </div>
-        </div>
-
         {/* Dynamic Visual Range Gauge */}
         <div className="mt-4 px-1.5 pb-0.5">
           {/* Floating Marker Callout */}
           <div className="relative h-7">
             <div
-              className="absolute -translate-x-1/2 transition-all duration-300"
-              style={{ left: `${markerPercent}%` }}
+              className={`absolute transition-all duration-300 ${
+                markerPercent <= 18
+                  ? 'left-0'
+                  : markerPercent >= 82
+                    ? 'right-0'
+                    : '-translate-x-1/2'
+              }`}
+              style={
+                markerPercent <= 18 || markerPercent >= 82
+                  ? undefined
+                  : { left: `${markerPercent}%` }
+              }
             >
               <div
                 className={`whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md tabular-nums ${statusTheme.pinBg}`}
@@ -662,111 +653,172 @@ export default function CalculatorHome({
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </section>
 
-      {/* Card 3: History Preview with Total Checked Counter */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)] backdrop-blur">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e6f1fc] text-[#0b4782]">
-              <Clock className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="text-sm font-extrabold text-[#0c2749]">
-                  History
-                </h3>
-                <span className="inline-flex items-center rounded-full bg-[#0a5ba6] px-2 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
-                  Checked {totalChecksCount} {totalChecksCount === 1 ? 'Time' : 'Times'}
+            {/* Compact View Trigger for Simple Condition-Based Steps */}
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 shadow-2xs ring-1 ring-slate-200/70">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-[11px] font-extrabold text-[#0c2749]">
+                  Simple Steps
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white ${
+                    result.status === 'Overweight'
+                      ? 'bg-[#dc2626]'
+                      : result.status === 'Underweight'
+                        ? 'bg-[#0284c7]'
+                        : 'bg-[#16a34a]'
+                  }`}
+                >
+                  {result.status}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-slate-500">
-                Your past calculations
-              </p>
+              <button
+                type="button"
+                onClick={() => setShowStepsModal(true)}
+                className="shrink-0 rounded-lg bg-[#0a5ba6] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-2xs transition hover:bg-[#074282] active:scale-95"
+              >
+                View
+              </button>
             </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('history')}
-            className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-[#0a5ba6]"
-          >
-            View All
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {history.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 py-6 text-center text-xs font-medium text-slate-500">
-            No calculations saved yet. Press <strong>Calculate</strong> above to record Check #1.
-          </div>
-        ) : (
-          <div className="phone-scroll overflow-x-auto rounded-2xl border border-[#dce9f7]">
-            <table className="w-full text-left text-[10.5px]">
-              <thead>
-                <tr className="bg-[#dfeaf6] text-[10px] font-extrabold text-[#123258]">
-                  <th className="px-2 py-1.5">Date</th>
-                  <th className="px-1.5 py-1.5 text-center">Age</th>
-                  <th className="px-1.5 py-1.5 text-center">Ht</th>
-                  <th className="px-1.5 py-1.5 text-center">Wt</th>
-                  <th className="px-1.5 py-1.5 text-center">Ideal</th>
-                  <th className="px-1.5 py-1.5 text-center">+10%</th>
-                  <th className="px-2 py-1.5 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white font-semibold text-slate-800 tabular-nums">
-                {history.slice(0, 3).map((item) => {
-                  const d = new Date(item.timestamp)
-                  const dateLabel = d.toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                  })
-                  return (
-                    <tr key={item.id} className="hover:bg-sky-50/50">
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <span className="mr-1 font-extrabold text-[#0a5ba6]">
-                          #{item.checkNumber}
-                        </span>
-                        <span className="text-slate-600">{dateLabel}</span>
-                      </td>
-                      <td className="px-1.5 py-2 text-center">{item.age}</td>
-                      <td className="px-1.5 py-2 text-center">
-                        {isImperial
-                          ? formatHeight(item.heightCm, 'imperial')
-                          : item.heightCm}
-                      </td>
-                      <td className="px-1.5 py-2 text-center font-extrabold text-[#0c2749]">
-                        {formatWeightNumber(item.weightKg, settings.unitSystem)}
-                      </td>
-                      <td className="px-1.5 py-2 text-center text-emerald-700">
-                        {formatWeightNumber(item.idealKg, settings.unitSystem)}
-                      </td>
-                      <td className="px-1.5 py-2 text-center text-amber-800">
-                        {formatWeightNumber(item.plus10Kg, settings.unitSystem)}
-                      </td>
-                      <td className="px-2 py-2 text-right">
-                        <span
-                          className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-extrabold whitespace-nowrap text-white ${
-                            item.status === 'Overweight'
-                              ? 'bg-[#dc2626]'
-                              : item.status === 'Underweight'
-                                ? 'bg-[#0284c7]'
-                                : 'bg-[#16a34a]'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
           </div>
         )}
       </section>
+
+      {/* Popup Modal for Simple Condition-Based Steps */}
+      {showStepsModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+          onClick={() => setShowStepsModal(false)}
+        >
+          <div
+            className="w-full max-w-[356px] rounded-2xl border border-white/80 bg-white p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-xs font-extrabold text-[#0c2749]">
+                  Simple Steps for Your Condition
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white ${
+                    result.status === 'Overweight'
+                      ? 'bg-[#dc2626]'
+                      : result.status === 'Underweight'
+                        ? 'bg-[#0284c7]'
+                        : 'bg-[#16a34a]'
+                  }`}
+                >
+                  {result.status}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStepsModal(false)}
+                aria-label="Close popup"
+                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <ul className="mt-3 space-y-2 text-[11.5px] leading-snug text-slate-700">
+              {result.status === 'Overweight' && (
+                <>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                    <span>
+                      <strong>Target:</strong> Reduce by{' '}
+                      {formatWeight(Math.abs(result.diffFromIdealKg), settings.unitSystem)} gradually
+                      (~0.5 kg/week) toward {formatWeight(result.idealWeightKg, settings.unitSystem)}.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                    <span>
+                      <strong>Diet:</strong> Cut sugary drinks &amp; fried snacks; fill half your plate with veggies and lean protein.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                    <span>
+                      <strong>Exercise:</strong> Brisk walking (30–40 min / 8,000+ steps daily), cycling, swimming, or light jogging + 15 min stretching/yoga.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                    <span>
+                      <strong>Habit:</strong> Drink {result.dailyWaterLiters} L water, take stairs over elevators, and sleep 7–8 hrs.
+                    </span>
+                  </li>
+                </>
+              )}
+
+              {result.status === 'Underweight' && (
+                <>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+                    <span>
+                      <strong>Target:</strong> Gain{' '}
+                      {formatWeight(Math.abs(result.diffFromIdealKg), settings.unitSystem)} steadily
+                      to reach {formatWeight(result.idealWeightKg, settings.unitSystem)}.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+                    <span>
+                      <strong>Diet:</strong> Eat 5–6 small nutrient-rich meals daily (nuts, eggs, dairy, whole grains).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+                    <span>
+                      <strong>Exercise:</strong> Bodyweight strength training (push-ups, squats, planks) 3×/week + 20 min light walking or yoga.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
+                    <span>
+                      <strong>Recovery:</strong> Drink {result.dailyWaterLiters} L water and get 7–9 hrs sleep for muscle growth.
+                    </span>
+                  </li>
+                </>
+              )}
+
+              {result.status === 'Ideal Range' && (
+                <>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>
+                      <strong>Target:</strong> You are in the healthy zone — stay near{' '}
+                      {formatWeight(result.idealWeightKg, settings.unitSystem)} (under {formatWeight(result.plus10WeightKg, settings.unitSystem)}).
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>
+                      <strong>Diet:</strong> Maintain ~{result.dailyCaloriesKcal} kcal/day with balanced protein, fiber &amp; {result.dailyWaterLiters} L water.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>
+                      <strong>Exercise:</strong> 30 min daily walking, jogging, or cycling + 2×/week bodyweight/core workouts &amp; stretching.
+                    </span>
+                  </li>
+                </>
+              )}
+            </ul>
+
+            <button
+              type="button"
+              onClick={() => setShowStepsModal(false)}
+              className="mt-3 w-full rounded-xl bg-[#0a5ba6] py-2 text-xs font-extrabold text-white transition hover:bg-[#074282] active:scale-[0.99]"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

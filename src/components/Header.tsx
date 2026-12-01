@@ -14,6 +14,7 @@ interface HeaderProps {
   activeTab: ActiveTab
   activeSubFocus: 'calculator' | 'bmi' | 'status'
   totalChecksCount: number
+  hasUnreadNotification: boolean
   subtitle: string
   onSelectTab: (tab: ActiveTab) => void
   onSelectSubFocus: (focus: 'calculator' | 'bmi' | 'status') => void
@@ -23,6 +24,7 @@ export default function Header({
   activeTab,
   activeSubFocus,
   totalChecksCount,
+  hasUnreadNotification,
   subtitle,
   onSelectTab,
   onSelectSubFocus,
@@ -112,10 +114,12 @@ export default function Header({
           >
             <Bell className="h-3.5 w-3.5 text-sky-100" />
             <span className="text-[11px] font-bold tabular-nums">{totalChecksCount}</span>
-            <span className="absolute -right-1 -top-1 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500 ring-1 ring-white" />
-            </span>
+            {hasUnreadNotification && (
+              <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500 ring-1 ring-white" />
+              </span>
+            )}
           </button>
         </div>
 

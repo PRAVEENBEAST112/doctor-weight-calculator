@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { BarChart3, Clock, Home, Settings, Signal, Wifi } from 'lucide-react'
+import { BarChart3, Clock, Home, Settings } from 'lucide-react'
 import CalculatorHome from './components/CalculatorHome'
 import DigitalChartView from './components/DigitalChartView'
 import Header from './components/Header'
@@ -18,6 +18,7 @@ const STORAGE_KEYS = {
   PROFILES: 'dwc_profiles_v1',
   HISTORY: 'dwc_history_v1',
   TOTAL_CHECKS: 'dwc_total_checks_v1',
+  LAST_SEEN_CHECKS: 'dwc_last_seen_checks_v1',
 }
 
 const DEFAULT_PROFILES: PatientProfile[] = [
@@ -100,11 +101,25 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+const TAB_ORDER: ActiveTab[] = ['home', 'history', 'chart', 'settings']
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('home')
+  const [slideDirection, setSlideDirection] = useState<'right' | 'left'>('right')
   const [activeSubFocus, setActiveSubFocus] = useState<
     'calculator' | 'bmi' | 'status'
   >('calculator')
+
+  const handleSelectTab = (nextTab: ActiveTab) => {
+    if (nextTab === 'history') {
+      setLastSeenChecksCount(totalChecksCount)
+    }
+    if (nextTab === activeTab) return
+    const prevIdx = TAB_ORDER.indexOf(activeTab)
+    const nextIdx = TAB_ORDER.indexOf(nextTab)
+    setSlideDirection(nextIdx >= prevIdx ? 'right' : 'left')
+    setActiveTab(nextTab)
+  }
 
   const [settings, setSettings] = useState<AppSettings>(() =>
     loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
@@ -118,25 +133,15 @@ export default function App() {
   const [totalChecksCount, setTotalChecksCount] = useState<number>(() =>
     loadJson(STORAGE_KEYS.TOTAL_CHECKS, INITIAL_SAMPLE_HISTORY.length)
   )
+  const [lastSeenChecksCount, setLastSeenChecksCount] = useState<number>(() =>
+    loadJson(STORAGE_KEYS.LAST_SEEN_CHECKS, 0)
+  )
+  const hasUnreadNotification = totalChecksCount > lastSeenChecksCount
 
   const [age, setAge] = useState<number>(33)
   const [heightCm, setHeightCm] = useState<number>(176)
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
-  const [clockTime, setClockTime] = useState<string>(() => {
-    const now = new Date()
-    return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  })
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date()
-      setClockTime(
-        now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-      )
-    }, 30000)
-    return () => clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings))
@@ -156,6 +161,13 @@ export default function App() {
       JSON.stringify(totalChecksCount)
     )
   }, [totalChecksCount])
+
+  useEffect(() => {
+    localStorage.setItem(
+      STORAGE_KEYS.LAST_SEEN_CHECKS,
+      JSON.stringify(lastSeenChecksCount)
+    )
+  }, [lastSeenChecksCount])
 
   const result = useMemo(
     () =>
@@ -236,19 +248,20 @@ export default function App() {
   const handleClearHistory = () => {
     setHistory([])
     setTotalChecksCount(0)
+    setLastSeenChecksCount(0)
   }
 
   const handleLoadRecordIntoCalculator = (record: WeightCheckRecord) => {
     setAge(record.age)
     setHeightCm(record.heightCm)
     setWeightKg(record.weightKg)
-    setActiveTab('home')
+    handleSelectTab('home')
   }
 
   const handleApplyCellToCalculator = (ageMid: number, cellHeightCm: number) => {
     setAge(ageMid)
     setHeightCm(cellHeightCm)
-    setActiveTab('home')
+    handleSelectTab('home')
     setActiveSubFocus('calculator')
   }
 
@@ -282,116 +295,122 @@ export default function App() {
     setProfiles(DEFAULT_PROFILES)
     setHistory([])
     setTotalChecksCount(0)
+    setLastSeenChecksCount(0)
     setAge(33)
     setHeightCm(176)
     setWeightKg(73)
   }
 
   return (
-    <div className="flex min-h-dvh w-full items-center justify-center sm:px-4 sm:py-5">
-      {/* Dedicated Mobile Phone Frame */}
-      <div className="relative flex h-dvh w-full max-w-[420px] flex-col overflow-hidden bg-gradient-to-b from-[#dcebfb] via-[#eaf3fc] to-[#dfeefb] sm:h-[868px] sm:max-h-[94dvh] sm:rounded-[44px] sm:border-[10px] sm:border-[#111c2d] sm:shadow-[0_28px_80px_rgba(0,0,0,0.55),0_0_0_2px_rgba(255,255,255,0.14)]">
-        {/* Top Phone Speaker Pill (visible on framed view) */}
-        <div className="pointer-events-none absolute left-1/2 top-2 z-50 hidden h-4 w-24 -translate-x-1/2 rounded-full bg-[#0b1320]/85 sm:block" />
-
-        {/* Mobile Status Bar matching reference screenshot */}
-        <div className="z-30 flex shrink-0 items-center justify-between bg-[#05356c] px-5 pb-1 pt-2.5 text-[11px] font-bold text-white">
-          <span className="tabular-nums tracking-tight">{clockTime}</span>
-          <div className="flex items-center gap-1.5">
-            <Signal className="h-3.5 w-3.5" />
-            <Wifi className="h-3.5 w-3.5" />
-            <span className="rounded-[4px] bg-white px-1 py-[0.5px] text-[9px] font-extrabold leading-tight text-[#05356c]">
-              100
-            </span>
-          </div>
-        </div>
-
-        {/* Scrollable Phone Screen Content */}
-        <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-4">
+    <div className="flex min-h-dvh w-full justify-center bg-gradient-to-b from-[#dcebfb] via-[#eaf3fc] to-[#dfeefb]">
+      <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden">
+        {/* Scrollable App Content */}
+        <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-3">
           <Header
             activeTab={activeTab}
             activeSubFocus={activeSubFocus}
             totalChecksCount={totalChecksCount}
+            hasUnreadNotification={hasUnreadNotification}
             subtitle={settings.clinicTitleSubtitle}
-            onSelectTab={setActiveTab}
+            onSelectTab={handleSelectTab}
             onSelectSubFocus={setActiveSubFocus}
           />
 
           <main className="px-3 pt-3">
-            {activeTab === 'home' && (
-              <CalculatorHome
-                age={age}
-                heightCm={heightCm}
-                weightKg={weightKg}
-                result={result}
-                history={history}
-                totalChecksCount={totalChecksCount}
-                settings={settings}
-                profiles={profiles}
-                activeSubFocus={activeSubFocus}
-                lastSavedBanner={lastSavedBanner}
-                onChangeInputs={(nextAge, nextH, nextW) => {
-                  setAge(nextAge)
-                  setHeightCm(nextH)
-                  setWeightKg(nextW)
-                }}
-                onCalculateAndRecord={handleCalculateAndRecord}
-                onSelectProfile={handleSelectProfile}
-                onNavigate={setActiveTab}
-              />
-            )}
+            <div
+              key={activeTab}
+              className={
+                slideDirection === 'right'
+                  ? 'animate-slide-in-right'
+                  : 'animate-slide-in-left'
+              }
+            >
+              {activeTab === 'home' && (
+                <CalculatorHome
+                  age={age}
+                  heightCm={heightCm}
+                  weightKg={weightKg}
+                  result={result}
+                  history={history}
+                  totalChecksCount={totalChecksCount}
+                  settings={settings}
+                  profiles={profiles}
+                  activeSubFocus={activeSubFocus}
+                  lastSavedBanner={lastSavedBanner}
+                  onChangeInputs={(nextAge, nextH, nextW) => {
+                    setAge(nextAge)
+                    setHeightCm(nextH)
+                    setWeightKg(nextW)
+                  }}
+                  onCalculateAndRecord={handleCalculateAndRecord}
+                  onSelectProfile={handleSelectProfile}
+                  onNavigate={handleSelectTab}
+                />
+              )}
 
-            {activeTab === 'history' && (
-              <HistoryView
-                history={history}
-                totalChecksCount={totalChecksCount}
-                settings={settings}
-                onDeleteRecord={handleDeleteRecord}
-                onClearHistory={handleClearHistory}
-                onLoadRecordIntoCalculator={handleLoadRecordIntoCalculator}
-                onNavigate={setActiveTab}
-              />
-            )}
+              {activeTab === 'history' && (
+                <HistoryView
+                  history={history}
+                  totalChecksCount={totalChecksCount}
+                  settings={settings}
+                  onDeleteRecord={handleDeleteRecord}
+                  onClearHistory={handleClearHistory}
+                  onLoadRecordIntoCalculator={handleLoadRecordIntoCalculator}
+                  onNavigate={handleSelectTab}
+                />
+              )}
 
-            {activeTab === 'chart' && (
-              <DigitalChartView
-                result={result}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onApplyCellToCalculator={handleApplyCellToCalculator}
-              />
-            )}
+              {activeTab === 'chart' && (
+                <DigitalChartView
+                  result={result}
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  onApplyCellToCalculator={handleApplyCellToCalculator}
+                />
+              )}
 
-            {activeTab === 'settings' && (
-              <SettingsView
-                settings={settings}
-                profiles={profiles}
-                history={history}
-                totalChecksCount={totalChecksCount}
-                onUpdateSettings={handleUpdateSettings}
-                onAddProfile={handleAddProfile}
-                onUpdateProfile={handleUpdateProfile}
-                onDeleteProfile={handleDeleteProfile}
-                onSelectProfile={handleSelectProfile}
-                onResetAllData={handleResetAllData}
-              />
-            )}
+              {activeTab === 'settings' && (
+                <SettingsView
+                  settings={settings}
+                  profiles={profiles}
+                  history={history}
+                  totalChecksCount={totalChecksCount}
+                  onUpdateSettings={handleUpdateSettings}
+                  onAddProfile={handleAddProfile}
+                  onUpdateProfile={handleUpdateProfile}
+                  onDeleteProfile={handleDeleteProfile}
+                  onSelectProfile={handleSelectProfile}
+                  onResetAllData={handleResetAllData}
+                />
+              )}
+            </div>
           </main>
         </div>
 
-        {/* Pinned Phone Bottom Tab Bar */}
+        {/* Pinned Bottom Tab Bar */}
         <nav
           aria-label="Primary Bottom Navigation"
-          className="z-30 shrink-0 border-t border-sky-200/90 bg-white/98 px-2.5 pb-2 pt-1.5 shadow-[0_-6px_20px_rgba(12,62,118,0.10)]"
+          className="z-30 w-full shrink-0 border-t border-sky-200/80 bg-white/95 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(12,62,118,0.08)]"
         >
-          <div className="grid grid-cols-4 items-center gap-1.5">
+          <div className="relative grid grid-cols-4 items-center">
+            {/* Sliding Active Tab Indicator */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/4 px-0.5 transition-transform duration-300 ease-out"
+              style={{
+                transform: `translateX(${TAB_ORDER.indexOf(activeTab) * 100}%)`,
+              }}
+            >
+              <div className="h-full w-full rounded-full bg-gradient-to-r from-[#074282] to-[#0f6bc0] shadow-md" />
+            </div>
+
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
-              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              onClick={() => handleSelectTab('home')}
+              className={`relative z-10 flex flex-col items-center justify-center rounded-full py-1.5 transition-colors duration-200 ${
                 activeTab === 'home'
-                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                  : 'text-slate-700 hover:bg-sky-50'
+                  ? 'text-white'
+                  : 'text-slate-700 hover:bg-sky-50/70'
               }`}
             >
               <Home className="h-4 w-4" />
@@ -400,17 +419,17 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('history')}
-              className={`relative flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              onClick={() => handleSelectTab('history')}
+              className={`relative z-10 flex flex-col items-center justify-center rounded-full py-1.5 transition-colors duration-200 ${
                 activeTab === 'history'
-                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                  : 'text-slate-700 hover:bg-sky-50'
+                  ? 'text-white'
+                  : 'text-slate-700 hover:bg-sky-50/70'
               }`}
             >
               <div className="relative">
                 <Clock className="h-4 w-4" />
                 <span
-                  className={`absolute -right-3.5 -top-1.5 rounded-full px-1 text-[8px] font-extrabold tabular-nums ${
+                  className={`absolute -right-3.5 -top-1.5 rounded-full px-1 text-[8px] font-extrabold tabular-nums transition-colors ${
                     activeTab === 'history'
                       ? 'bg-amber-300 text-slate-900'
                       : 'bg-[#0a5ba6] text-white'
@@ -424,11 +443,11 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('chart')}
-              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              onClick={() => handleSelectTab('chart')}
+              className={`relative z-10 flex flex-col items-center justify-center rounded-full py-1.5 transition-colors duration-200 ${
                 activeTab === 'chart'
-                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                  : 'text-slate-700 hover:bg-sky-50'
+                  ? 'text-white'
+                  : 'text-slate-700 hover:bg-sky-50/70'
               }`}
             >
               <BarChart3 className="h-4 w-4" />
@@ -437,11 +456,11 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('settings')}
-              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              onClick={() => handleSelectTab('settings')}
+              className={`relative z-10 flex flex-col items-center justify-center rounded-full py-1.5 transition-colors duration-200 ${
                 activeTab === 'settings'
-                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                  : 'text-slate-700 hover:bg-sky-50'
+                  ? 'text-white'
+                  : 'text-slate-700 hover:bg-sky-50/70'
               }`}
             >
               <Settings className="h-4 w-4" />
@@ -451,8 +470,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Phone Home Indicator Pill */}
-          <div className="mx-auto mt-1.5 h-1 w-28 rounded-full bg-slate-300/90" />
         </nav>
       </div>
     </div>
