@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { BarChart3, Clock, Home, RefreshCw, Settings } from 'lucide-react'
 import CalculatorHome from './components/CalculatorHome'
 import DigitalChartView from './components/DigitalChartView'
-import Header from './components/Header'
+import Header, { QuickFeatureBanner } from './components/Header'
 import HistoryView from './components/HistoryView'
 import SettingsView from './components/SettingsView'
 import { calculateDoctorWeight } from './data/doctorWeightChart'
@@ -329,6 +329,13 @@ export default function App() {
 
         {/* Scrollable App Content */}
         <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-3">
+          <QuickFeatureBanner
+            activeTab={activeTab}
+            activeSubFocus={activeSubFocus}
+            totalChecksCount={totalChecksCount}
+            onSelectTab={handleSelectTab}
+            onSelectSubFocus={setActiveSubFocus}
+          />
           <main className="px-3 pt-3">
             <div
               key={activeTab}

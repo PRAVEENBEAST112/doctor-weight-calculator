@@ -20,26 +20,15 @@ interface HeaderProps {
   onSelectSubFocus: (focus: 'calculator' | 'bmi' | 'status') => void
 }
 
-export default function Header({
+export function QuickFeatureBanner({
   activeTab,
   activeSubFocus,
   totalChecksCount,
-  hasUnreadNotification,
-  subtitle,
   onSelectTab,
   onSelectSubFocus,
-}: HeaderProps) {
+}: Omit<HeaderProps, 'hasUnreadNotification' | 'subtitle'>) {
   return (
-    <header className="relative overflow-hidden bg-gradient-to-b from-[#05356c] via-[#0a5ba6] to-[#1780cc] text-white shadow-lg">
-      {/* Horizon glow & decorative medical/fitness wave backdrop */}
-      <div
-        className="pointer-events-none absolute right-6 top-7 h-20 w-40 rounded-full opacity-55 blur-xl"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,212,112,0.85) 0%, rgba(255,167,69,0.28) 55%, rgba(10,91,166,0) 80%)',
-        }}
-      />
-
+    <div className="relative overflow-hidden bg-gradient-to-b from-[#0a5ba6] to-[#1780cc] px-3.5 pb-3 pt-1 text-white shadow-md">
       {/* Subtle horizon wave SVG */}
       <svg
         className="pointer-events-none absolute bottom-0 left-0 w-full opacity-35"
@@ -57,7 +46,103 @@ export default function Header({
         />
       </svg>
 
-      <div className="relative z-10 px-3.5 pb-3.5 pt-2">
+      {/* 4 Quick Feature Pills */}
+      <div className="relative z-10 grid grid-cols-4 gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            onSelectTab('home')
+            onSelectSubFocus('calculator')
+          }}
+          className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
+            activeTab === 'home' && activeSubFocus === 'calculator'
+              ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
+              : 'bg-white/10 hover:bg-white/16'
+          }`}
+        >
+          <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
+            <Scale className="h-4 w-4 text-white" />
+          </div>
+          <span className="text-[10px] font-semibold text-white/95">
+            Ideal Weight
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onSelectTab('home')
+            onSelectSubFocus('bmi')
+          }}
+          className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
+            activeTab === 'home' && activeSubFocus === 'bmi'
+              ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
+              : 'bg-white/10 hover:bg-white/16'
+          }`}
+        >
+          <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
+            <Gauge className="h-4 w-4 text-white" />
+          </div>
+          <span className="text-[10px] font-semibold text-white/95">
+            BMI
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onSelectTab('home')
+            onSelectSubFocus('status')
+          }}
+          className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
+            activeTab === 'home' && activeSubFocus === 'status'
+              ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
+              : 'bg-white/10 hover:bg-white/16'
+          }`}
+        >
+          <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
+            <BarChart3 className="h-4 w-4 text-white" />
+          </div>
+          <span className="text-[10px] font-semibold text-white/95">
+            Weight Status
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectTab('history')}
+          className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
+            activeTab === 'history'
+              ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
+              : 'bg-white/10 hover:bg-white/16'
+          }`}
+        >
+          <div className="relative flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
+            <ClipboardList className="h-4 w-4 text-white" />
+            {totalChecksCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[9px] font-extrabold text-slate-900 shadow">
+                {totalChecksCount}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px] font-semibold text-white/95">
+            History
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default function Header({
+  totalChecksCount,
+  hasUnreadNotification,
+  subtitle,
+  onSelectTab,
+}: HeaderProps) {
+  return (
+    <header className="relative overflow-hidden bg-gradient-to-b from-[#05356c] to-[#0a5ba6] text-white shadow-sm">
+      <div className="relative z-10 px-3.5 py-2.5">
         {/* Top Title Row */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -122,91 +207,6 @@ export default function Header({
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500 ring-1 ring-white" />
               </span>
             )}
-          </button>
-        </div>
-
-        {/* 4 Quick Feature Pills matching reference banner */}
-        <div className="mt-3 grid grid-cols-4 gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              onSelectTab('home')
-              onSelectSubFocus('calculator')
-            }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
-              activeTab === 'home' && activeSubFocus === 'calculator'
-                ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
-                : 'bg-white/10 hover:bg-white/16'
-            }`}
-          >
-            <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
-              <Scale className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-[10px] font-semibold text-white/95">
-              Ideal Weight
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectTab('home')
-              onSelectSubFocus('bmi')
-            }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
-              activeTab === 'home' && activeSubFocus === 'bmi'
-                ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
-                : 'bg-white/10 hover:bg-white/16'
-            }`}
-          >
-            <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
-              <Gauge className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-[10px] font-semibold text-white/95">
-              BMI
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectTab('home')
-              onSelectSubFocus('status')
-            }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
-              activeTab === 'home' && activeSubFocus === 'status'
-                ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
-                : 'bg-white/10 hover:bg-white/16'
-            }`}
-          >
-            <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
-              <BarChart3 className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-[10px] font-semibold text-white/95">
-              Weight Status
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectTab('history')}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
-              activeTab === 'history'
-                ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
-                : 'bg-white/10 hover:bg-white/16'
-            }`}
-          >
-            <div className="relative flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
-              <ClipboardList className="h-4 w-4 text-white" />
-              {totalChecksCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 px-1.5 text-[9px] font-extrabold text-slate-900 shadow">
-                  {totalChecksCount}
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] font-semibold text-white/95">
-              History
-            </span>
           </button>
         </div>
       </div>
