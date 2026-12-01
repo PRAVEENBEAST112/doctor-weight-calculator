@@ -553,7 +553,7 @@ export default function App() {
               splashFading ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
           >
-            <div className="relative h-56 w-56 overflow-hidden rounded-[28px] sm:h-64 sm:w-64">
+            <div className="relative flex items-center justify-center overflow-hidden rounded-[28px]">
               <video
                 src="./splash-logo.mp4"
                 autoPlay
@@ -563,7 +563,8 @@ export default function App() {
                 onPlay={(e) => syncSplashBgColor(e.currentTarget)}
                 onEnded={dismissSplash}
                 onError={dismissSplash}
-                className="h-full w-full scale-[1.22] object-cover object-center"
+                style={{ clipPath: 'inset(2% 5% 8% 5% round 24px)' }}
+                className="h-auto w-64 max-h-[70dvh] object-contain sm:w-72"
               />
             </div>
             <button
