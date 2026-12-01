@@ -400,11 +400,9 @@ export default function App() {
           </main>
         </div>
 
-        {/* Pinned Bottom Tab Bar */}
-        <nav
-          aria-label="Primary Bottom Navigation"
-          className="z-30 w-full shrink-0 border-t border-sky-200/80 bg-white/95 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(12,62,118,0.08)]"
-        >
+        {/* Pinned Bottom Footer Navigation */}
+        <footer className="z-30 w-full shrink-0 border-t border-sky-200/90 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(12,62,118,0.08)]">
+          <nav aria-label="Primary Bottom Navigation">
           <div className="relative grid grid-cols-4 items-center">
             {/* Sliding Active Tab Indicator */}
             <div
@@ -484,8 +482,8 @@ export default function App() {
               </span>
             </button>
           </div>
-
-        </nav>
+          </nav>
+        </footer>
 
         {/* App Update Permission Prompt */}
         {waitingWorker && (
