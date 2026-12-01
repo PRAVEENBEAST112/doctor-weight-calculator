@@ -19,7 +19,10 @@ const STORAGE_KEYS = {
   HISTORY: 'dwc_history_v1',
   TOTAL_CHECKS: 'dwc_total_checks_v1',
   LAST_SEEN_CHECKS: 'dwc_last_seen_checks_v1',
+  LAST_SPLASH_AT: 'dwc_last_splash_at_v1',
 }
+
+const SPLASH_COOLDOWN_MS = 20 * 60 * 1000 // 20 minutes
 
 const DEFAULT_PROFILES: PatientProfile[] = [
   {
@@ -143,8 +146,18 @@ export default function App() {
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
-  const [showSplash, setShowSplash] = useState(true)
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      const last = Number(
+        localStorage.getItem(STORAGE_KEYS.LAST_SPLASH_AT) || '0'
+      )
+      return !last || Date.now() - last >= SPLASH_COOLDOWN_MS
+    } catch {
+      return true
+    }
+  })
   const [splashFading, setSplashFading] = useState(false)
+  const [splashBg, setSplashBg] = useState('#f4f7fb')
 
   const dismissSplash = () => {
     setSplashFading(true)
@@ -153,9 +166,36 @@ export default function App() {
 
   useEffect(() => {
     if (!showSplash) return
+    try {
+      localStorage.setItem(STORAGE_KEYS.LAST_SPLASH_AT, String(Date.now()))
+    } catch {}
     const fallback = setTimeout(dismissSplash, 5500)
     return () => clearTimeout(fallback)
   }, [showSplash])
+
+  const syncSplashBgColor = (video: HTMLVideoElement) => {
+    try {
+      if (!video.videoWidth || !video.videoHeight) return
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      ctx.drawImage(
+        video,
+        Math.floor(video.videoWidth * 0.5),
+        Math.min(12, Math.floor(video.videoHeight * 0.04)),
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+      )
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      setSplashBg(`rgb(${r}, ${g}, ${b})`)
+    } catch {}
+  }
 
   useEffect(() => {
     const onSwUpdate = (e: Event) => {
@@ -505,22 +545,27 @@ export default function App() {
           </nav>
         </footer>
 
-        {/* Launch Splash Video Overlay */}
+        {/* Launch Splash Video Overlay (centered, cropped to hide watermark, 20-min cooldown) */}
         {showSplash && (
           <div
-            className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-400 ${
+            style={{ backgroundColor: splashBg }}
+            className={`fixed inset-0 z-[100] flex items-center justify-center transition-opacity duration-400 ${
               splashFading ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
           >
-            <video
-              src="./splash-logo.mp4"
-              autoPlay
-              muted
-              playsInline
-              onEnded={dismissSplash}
-              onError={dismissSplash}
-              className="h-full w-full max-w-[480px] object-contain"
-            />
+            <div className="relative h-56 w-56 overflow-hidden rounded-[28px] sm:h-64 sm:w-64">
+              <video
+                src="./splash-logo.mp4"
+                autoPlay
+                muted
+                playsInline
+                onLoadedData={(e) => syncSplashBgColor(e.currentTarget)}
+                onPlay={(e) => syncSplashBgColor(e.currentTarget)}
+                onEnded={dismissSplash}
+                onError={dismissSplash}
+                className="h-full w-full scale-[1.22] object-cover object-center"
+              />
+            </div>
             <button
               type="button"
               onClick={dismissSplash}
