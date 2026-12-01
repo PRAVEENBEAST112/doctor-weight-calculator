@@ -28,6 +28,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      versionedServiceWorker(),
     ],
     resolve: {
       alias: {
@@ -614,6 +615,28 @@ function figmaPublicDirSync(): Plugin {
           }
         } catch {}
         next()
+      })
+    },
+  }
+}
+
+/** Stamps a unique build cache version into dist/sw.js so installed PWAs detect every deploy. */
+function versionedServiceWorker(): Plugin {
+  return {
+    name: 'versioned-service-worker',
+    apply: 'build',
+    generateBundle() {
+      const swPath = path.resolve(__dirname, 'public/sw.js')
+      if (!fs.existsSync(swPath)) return
+      const source = fs.readFileSync(swPath, 'utf8')
+      const stamped = source.replace(
+        "const CACHE_NAME = 'dwc-app-v1'",
+        `const CACHE_NAME = 'dwc-app-${Date.now()}'`
+      )
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: stamped,
       })
     },
   }

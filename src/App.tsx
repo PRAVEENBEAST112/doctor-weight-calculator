@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { BarChart3, Clock, Home, Settings } from 'lucide-react'
+import { BarChart3, Clock, Home, RefreshCw, Settings } from 'lucide-react'
 import CalculatorHome from './components/CalculatorHome'
 import DigitalChartView from './components/DigitalChartView'
 import Header from './components/Header'
@@ -142,6 +142,16 @@ export default function App() {
   const [heightCm, setHeightCm] = useState<number>(176)
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
+  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
+
+  useEffect(() => {
+    const onSwUpdate = (e: Event) => {
+      const worker = (e as CustomEvent<ServiceWorker>).detail
+      if (worker) setWaitingWorker(worker)
+    }
+    window.addEventListener('dwc:sw-update', onSwUpdate)
+    return () => window.removeEventListener('dwc:sw-update', onSwUpdate)
+  }, [])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings))
@@ -473,6 +483,46 @@ export default function App() {
           </div>
 
         </nav>
+
+        {/* App Update Permission Prompt */}
+        {waitingWorker && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]">
+            <div className="w-full max-w-[340px] rounded-2xl border border-white/80 bg-white p-4 shadow-2xl">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-[#0a5ba6]">
+                  <RefreshCw className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#0c2749]">
+                    Update Available
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    A new version of Doctor Weight Calculator is ready.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWaitingWorker(null)}
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    waitingWorker.postMessage({ type: 'SKIP_WAITING' })
+                    setWaitingWorker(null)
+                  }}
+                  className="flex-1 rounded-xl bg-[#0a5ba6] py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#074282] active:scale-[0.99]"
+                >
+                  Update Now
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
