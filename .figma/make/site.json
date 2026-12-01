@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Track weight checks over time with a digital chart, calculate weight trends, and manage helpful tracking features in settings.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
