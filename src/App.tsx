@@ -143,6 +143,19 @@ export default function App() {
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
+  const [showSplash, setShowSplash] = useState(true)
+  const [splashFading, setSplashFading] = useState(false)
+
+  const dismissSplash = () => {
+    setSplashFading(true)
+    setTimeout(() => setShowSplash(false), 400)
+  }
+
+  useEffect(() => {
+    if (!showSplash) return
+    const fallback = setTimeout(dismissSplash, 5500)
+    return () => clearTimeout(fallback)
+  }, [showSplash])
 
   useEffect(() => {
     const onSwUpdate = (e: Event) => {
@@ -491,6 +504,32 @@ export default function App() {
           </div>
           </nav>
         </footer>
+
+        {/* Launch Splash Video Overlay */}
+        {showSplash && (
+          <div
+            className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-400 ${
+              splashFading ? 'pointer-events-none opacity-0' : 'opacity-100'
+            }`}
+          >
+            <video
+              src="./splash-logo.mp4"
+              autoPlay
+              muted
+              playsInline
+              onEnded={dismissSplash}
+              onError={dismissSplash}
+              className="h-full w-full max-w-[480px] object-contain"
+            />
+            <button
+              type="button"
+              onClick={dismissSplash}
+              className="absolute bottom-6 right-5 rounded-full bg-slate-900/10 px-3.5 py-1.5 text-[11px] font-bold text-slate-600 backdrop-blur-sm transition hover:bg-slate-900/20"
+            >
+              Skip
+            </button>
+          </div>
+        )}
 
         {/* App Update Permission Prompt */}
         {waitingWorker && (
