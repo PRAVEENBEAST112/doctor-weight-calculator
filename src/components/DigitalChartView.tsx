@@ -58,21 +58,18 @@ export default function DigitalChartView({
   })
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Top Digital Chart Controls & Active User Match */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)]">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#094e96]">
-              <Table2 className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#094e96]">
+              <Table2 className="h-3 w-3" />
               Official Clinic Reference
             </div>
-            <h2 className="mt-1 text-lg font-extrabold text-[#0c2749] sm:text-xl">
+            <h2 className="mt-1 text-base font-extrabold text-[#0c2749]">
               Digital Doctor Weight Chart
             </h2>
-            <p className="text-xs font-medium text-slate-500">
-              Exact digital chart for Heights 156–190 cm across all 8 Age Brackets (Ideal &amp; +10% Weight in {unitLabel}). Tap any cell to calculate.
-            </p>
           </div>
 
           {/* Toggle Classic Laminated Wall Chart Colors vs Clean Clinical */}
@@ -83,33 +80,30 @@ export default function DigitalChartView({
                 chartStyle: isClassic ? 'modern' : 'classic',
               })
             }
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
               isClassic
                 ? 'border-amber-300 bg-amber-50 text-amber-900'
                 : 'border-sky-200 bg-sky-50 text-[#0a4f94]'
             }`}
           >
-            <Palette className="h-4 w-4" />
-            {isClassic ? 'Classic Doctor Chart Colors' : 'Clean Clinical Theme'}
+            <Palette className="h-3.5 w-3.5" />
+            {isClassic ? 'Classic Colors' : 'Clean Theme'}
           </button>
         </div>
 
         {/* Highlighted User Match Banner */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-sky-50 to-indigo-50 px-3.5 py-2.5 text-xs">
-          <div className="flex items-center gap-2 font-bold text-[#0c2e54]">
-            <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="mt-2.5 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-sky-50 to-indigo-50 px-3 py-2 text-[11px]">
+          <div className="flex items-center gap-1.5 font-bold text-[#0c2e54]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             <span>
-              Your Highlighted Chart Cell:{' '}
+              Active Match:{' '}
               <strong className="text-[#095099]">
                 {formatHeight(result.matchedHeightCm, settings.unitSystem)}
               </strong>{' '}
-              ×{' '}
-              <strong className="text-[#095099]">
-                Age {result.ageGroupLabel}
-              </strong>
+              • <strong className="text-[#095099]">{result.ageGroupLabel}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-3 font-extrabold tabular-nums">
+          <div className="mt-1 flex items-center gap-3 pl-5 font-extrabold tabular-nums">
             <span className="text-emerald-700">
               Ideal: {formatWeightNumber(result.idealWeightKg, settings.unitSystem)} {unitLabel}
             </span>
@@ -120,8 +114,8 @@ export default function DigitalChartView({
         </div>
 
         {/* Filter Bar: Height Search + Age Group Focus Pills */}
-        <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:w-52">
+        <div className="mt-2.5 space-y-2">
+          <div className="relative w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -132,7 +126,7 @@ export default function DigitalChartView({
             />
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+          <div className="phone-scroll flex items-center gap-1 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedAgeFilter('ALL')}
@@ -142,7 +136,7 @@ export default function DigitalChartView({
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              All Ages
+              All Ages (Swipe ↔)
             </button>
             {AGE_GROUPS.map((grp) => (
               <button

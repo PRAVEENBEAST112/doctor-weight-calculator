@@ -55,26 +55,26 @@ export default function Header({
         />
       </svg>
 
-      <div className="relative z-10 mx-auto max-w-4xl px-4 pb-4 pt-4 sm:px-6">
+      <div className="relative z-10 px-3.5 pb-3.5 pt-2">
         {/* Top Title Row */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
               onSelectTab('chart')
             }}
             title="Open Digital Doctor Weight Chart"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
           >
-            <Stethoscope className="h-5 w-5" />
+            <Stethoscope className="h-4 w-4" />
           </button>
 
-          <div className="flex items-center gap-2.5 text-center sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2">
             {/* Heartbeat ECG Shield Emblem */}
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300/30 to-sky-500/30 ring-2 ring-white/80 shadow-md backdrop-blur-sm">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300/30 to-sky-500/30 ring-2 ring-white/80 shadow-md backdrop-blur-sm">
               <svg
                 viewBox="0 0 36 34"
-                className="h-7 w-7 text-white drop-shadow"
+                className="h-6 w-6 text-white drop-shadow"
                 fill="none"
               >
                 <path
@@ -93,11 +93,11 @@ export default function Header({
               </svg>
             </div>
 
-            <div className="text-left">
-              <h1 className="text-lg font-extrabold tracking-tight text-white drop-shadow-sm sm:text-2xl">
+            <div className="min-w-0 text-left">
+              <h1 className="truncate text-[15px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
                 DOCTOR WEIGHT Calculator
               </h1>
-              <p className="text-[11px] font-medium text-sky-100/95 sm:text-xs">
+              <p className="truncate text-[10px] font-medium text-sky-100/95">
                 {subtitle}
               </p>
             </div>
@@ -108,10 +108,10 @@ export default function Header({
             type="button"
             onClick={() => onSelectTab('history')}
             title={`Checked ${totalChecksCount} times — View History`}
-            className="relative flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-2.5 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+            className="relative flex h-9 shrink-0 items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-2 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
           >
-            <Bell className="h-4 w-4 text-sky-100" />
-            <span className="text-xs font-bold tabular-nums">{totalChecksCount}</span>
+            <Bell className="h-3.5 w-3.5 text-sky-100" />
+            <span className="text-[11px] font-bold tabular-nums">{totalChecksCount}</span>
             <span className="absolute -right-1 -top-1 flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500 ring-1 ring-white" />
@@ -120,14 +120,14 @@ export default function Header({
         </div>
 
         {/* 4 Quick Feature Pills matching reference banner */}
-        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+        <div className="mt-3 grid grid-cols-4 gap-1.5">
           <button
             type="button"
             onClick={() => {
               onSelectTab('home')
               onSelectSubFocus('calculator')
             }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
               activeTab === 'home' && activeSubFocus === 'calculator'
                 ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
                 : 'bg-white/10 hover:bg-white/16'
@@ -136,7 +136,7 @@ export default function Header({
             <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
               <Scale className="h-4 w-4 text-white" />
             </div>
-            <span className="text-[11px] font-semibold text-white/95 sm:text-xs">
+            <span className="text-[10px] font-semibold text-white/95">
               Ideal Weight
             </span>
           </button>
@@ -147,7 +147,7 @@ export default function Header({
               onSelectTab('home')
               onSelectSubFocus('bmi')
             }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
               activeTab === 'home' && activeSubFocus === 'bmi'
                 ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
                 : 'bg-white/10 hover:bg-white/16'
@@ -156,7 +156,7 @@ export default function Header({
             <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
               <Gauge className="h-4 w-4 text-white" />
             </div>
-            <span className="text-[11px] font-semibold text-white/95 sm:text-xs">
+            <span className="text-[10px] font-semibold text-white/95">
               BMI
             </span>
           </button>
@@ -167,7 +167,7 @@ export default function Header({
               onSelectTab('home')
               onSelectSubFocus('status')
             }}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
               activeTab === 'home' && activeSubFocus === 'status'
                 ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
                 : 'bg-white/10 hover:bg-white/16'
@@ -176,7 +176,7 @@ export default function Header({
             <div className="flex h-8 w-10 items-center justify-center rounded-lg border border-sky-200/50 bg-gradient-to-b from-sky-400/50 to-blue-700/60 shadow-inner">
               <BarChart3 className="h-4 w-4 text-white" />
             </div>
-            <span className="text-[11px] font-semibold text-white/95 sm:text-xs">
+            <span className="text-[10px] font-semibold text-white/95">
               Weight Status
             </span>
           </button>
@@ -184,7 +184,7 @@ export default function Header({
           <button
             type="button"
             onClick={() => onSelectTab('history')}
-            className={`group flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+            className={`group flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition ${
               activeTab === 'history'
                 ? 'bg-white/22 ring-1 ring-white/60 shadow-sm'
                 : 'bg-white/10 hover:bg-white/16'
@@ -196,7 +196,7 @@ export default function Header({
                 {totalChecksCount}
               </span>
             </div>
-            <span className="text-[11px] font-semibold text-white/95 sm:text-xs">
+            <span className="text-[10px] font-semibold text-white/95">
               History
             </span>
           </button>

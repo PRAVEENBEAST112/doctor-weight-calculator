@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { BarChart3, Clock, Home, Settings } from 'lucide-react'
+import { BarChart3, Clock, Home, Settings, Signal, Wifi } from 'lucide-react'
 import CalculatorHome from './components/CalculatorHome'
 import DigitalChartView from './components/DigitalChartView'
 import Header from './components/Header'
@@ -123,6 +123,20 @@ export default function App() {
   const [heightCm, setHeightCm] = useState<number>(176)
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
+  const [clockTime, setClockTime] = useState<string>(() => {
+    const now = new Date()
+    return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  })
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date()
+      setClockTime(
+        now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      )
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings))
@@ -274,151 +288,173 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen pb-24">
-      <Header
-        activeTab={activeTab}
-        activeSubFocus={activeSubFocus}
-        totalChecksCount={totalChecksCount}
-        subtitle={settings.clinicTitleSubtitle}
-        onSelectTab={setActiveTab}
-        onSelectSubFocus={setActiveSubFocus}
-      />
+    <div className="flex min-h-dvh w-full items-center justify-center sm:px-4 sm:py-5">
+      {/* Dedicated Mobile Phone Frame */}
+      <div className="relative flex h-dvh w-full max-w-[420px] flex-col overflow-hidden bg-gradient-to-b from-[#dcebfb] via-[#eaf3fc] to-[#dfeefb] sm:h-[868px] sm:max-h-[94dvh] sm:rounded-[44px] sm:border-[10px] sm:border-[#111c2d] sm:shadow-[0_28px_80px_rgba(0,0,0,0.55),0_0_0_2px_rgba(255,255,255,0.14)]">
+        {/* Top Phone Speaker Pill (visible on framed view) */}
+        <div className="pointer-events-none absolute left-1/2 top-2 z-50 hidden h-4 w-24 -translate-x-1/2 rounded-full bg-[#0b1320]/85 sm:block" />
 
-      <main
-        className={`mx-auto px-3.5 pt-4 transition-all sm:px-6 ${
-          activeTab === 'chart' ? 'max-w-6xl' : 'max-w-4xl'
-        }`}
-      >
-        {activeTab === 'home' && (
-          <CalculatorHome
-            age={age}
-            heightCm={heightCm}
-            weightKg={weightKg}
-            result={result}
-            history={history}
-            totalChecksCount={totalChecksCount}
-            settings={settings}
-            profiles={profiles}
-            activeSubFocus={activeSubFocus}
-            lastSavedBanner={lastSavedBanner}
-            onChangeInputs={(nextAge, nextH, nextW) => {
-              setAge(nextAge)
-              setHeightCm(nextH)
-              setWeightKg(nextW)
-            }}
-            onCalculateAndRecord={handleCalculateAndRecord}
-            onSelectProfile={handleSelectProfile}
-            onNavigate={setActiveTab}
-          />
-        )}
-
-        {activeTab === 'history' && (
-          <HistoryView
-            history={history}
-            totalChecksCount={totalChecksCount}
-            settings={settings}
-            onDeleteRecord={handleDeleteRecord}
-            onClearHistory={handleClearHistory}
-            onLoadRecordIntoCalculator={handleLoadRecordIntoCalculator}
-            onNavigate={setActiveTab}
-          />
-        )}
-
-        {activeTab === 'chart' && (
-          <DigitalChartView
-            result={result}
-            settings={settings}
-            onUpdateSettings={handleUpdateSettings}
-            onApplyCellToCalculator={handleApplyCellToCalculator}
-          />
-        )}
-
-        {activeTab === 'settings' && (
-          <SettingsView
-            settings={settings}
-            profiles={profiles}
-            history={history}
-            totalChecksCount={totalChecksCount}
-            onUpdateSettings={handleUpdateSettings}
-            onAddProfile={handleAddProfile}
-            onUpdateProfile={handleUpdateProfile}
-            onDeleteProfile={handleDeleteProfile}
-            onSelectProfile={handleSelectProfile}
-            onResetAllData={handleResetAllData}
-          />
-        )}
-      </main>
-
-      {/* Sticky Bottom Navigation Bar matching reference design */}
-      <nav
-        aria-label="Primary Bottom Navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-sky-200/80 bg-white/95 px-3 py-2 shadow-[0_-6px_24px_rgba(12,62,118,0.10)] backdrop-blur-md"
-      >
-        <div className="mx-auto grid max-w-xl grid-cols-4 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
-              activeTab === 'home'
-                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                : 'text-slate-700 hover:bg-sky-50'
-            }`}
-          >
-            <Home className="h-5 w-5" />
-            <span className="mt-0.5 text-[11px] font-extrabold">Home</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`relative flex flex-col items-center justify-center rounded-full py-1.5 transition ${
-              activeTab === 'history'
-                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                : 'text-slate-700 hover:bg-sky-50'
-            }`}
-          >
-            <div className="relative">
-              <Clock className="h-5 w-5" />
-              <span
-                className={`absolute -right-3.5 -top-1.5 rounded-full px-1.5 text-[9px] font-extrabold tabular-nums ${
-                  activeTab === 'history'
-                    ? 'bg-amber-300 text-slate-900'
-                    : 'bg-[#0a5ba6] text-white'
-                }`}
-              >
-                {totalChecksCount}
-              </span>
-            </div>
-            <span className="mt-0.5 text-[11px] font-extrabold">History</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('chart')}
-            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
-              activeTab === 'chart'
-                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                : 'text-slate-700 hover:bg-sky-50'
-            }`}
-          >
-            <BarChart3 className="h-5 w-5" />
-            <span className="mt-0.5 text-[11px] font-extrabold">Chart</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
-              activeTab === 'settings'
-                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
-                : 'text-slate-700 hover:bg-sky-50'
-            }`}
-          >
-            <Settings className="h-5 w-5" />
-            <span className="mt-0.5 text-[11px] font-extrabold">Settings</span>
-          </button>
+        {/* Mobile Status Bar matching reference screenshot */}
+        <div className="z-30 flex shrink-0 items-center justify-between bg-[#05356c] px-5 pb-1 pt-2.5 text-[11px] font-bold text-white">
+          <span className="tabular-nums tracking-tight">{clockTime}</span>
+          <div className="flex items-center gap-1.5">
+            <Signal className="h-3.5 w-3.5" />
+            <Wifi className="h-3.5 w-3.5" />
+            <span className="rounded-[4px] bg-white px-1 py-[0.5px] text-[9px] font-extrabold leading-tight text-[#05356c]">
+              100
+            </span>
+          </div>
         </div>
-      </nav>
+
+        {/* Scrollable Phone Screen Content */}
+        <div className="phone-scroll relative flex-1 overflow-x-hidden overflow-y-auto pb-4">
+          <Header
+            activeTab={activeTab}
+            activeSubFocus={activeSubFocus}
+            totalChecksCount={totalChecksCount}
+            subtitle={settings.clinicTitleSubtitle}
+            onSelectTab={setActiveTab}
+            onSelectSubFocus={setActiveSubFocus}
+          />
+
+          <main className="px-3 pt-3">
+            {activeTab === 'home' && (
+              <CalculatorHome
+                age={age}
+                heightCm={heightCm}
+                weightKg={weightKg}
+                result={result}
+                history={history}
+                totalChecksCount={totalChecksCount}
+                settings={settings}
+                profiles={profiles}
+                activeSubFocus={activeSubFocus}
+                lastSavedBanner={lastSavedBanner}
+                onChangeInputs={(nextAge, nextH, nextW) => {
+                  setAge(nextAge)
+                  setHeightCm(nextH)
+                  setWeightKg(nextW)
+                }}
+                onCalculateAndRecord={handleCalculateAndRecord}
+                onSelectProfile={handleSelectProfile}
+                onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'history' && (
+              <HistoryView
+                history={history}
+                totalChecksCount={totalChecksCount}
+                settings={settings}
+                onDeleteRecord={handleDeleteRecord}
+                onClearHistory={handleClearHistory}
+                onLoadRecordIntoCalculator={handleLoadRecordIntoCalculator}
+                onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'chart' && (
+              <DigitalChartView
+                result={result}
+                settings={settings}
+                onUpdateSettings={handleUpdateSettings}
+                onApplyCellToCalculator={handleApplyCellToCalculator}
+              />
+            )}
+
+            {activeTab === 'settings' && (
+              <SettingsView
+                settings={settings}
+                profiles={profiles}
+                history={history}
+                totalChecksCount={totalChecksCount}
+                onUpdateSettings={handleUpdateSettings}
+                onAddProfile={handleAddProfile}
+                onUpdateProfile={handleUpdateProfile}
+                onDeleteProfile={handleDeleteProfile}
+                onSelectProfile={handleSelectProfile}
+                onResetAllData={handleResetAllData}
+              />
+            )}
+          </main>
+        </div>
+
+        {/* Pinned Phone Bottom Tab Bar */}
+        <nav
+          aria-label="Primary Bottom Navigation"
+          className="z-30 shrink-0 border-t border-sky-200/90 bg-white/98 px-2.5 pb-2 pt-1.5 shadow-[0_-6px_20px_rgba(12,62,118,0.10)]"
+        >
+          <div className="grid grid-cols-4 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+                activeTab === 'home'
+                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-sky-50'
+              }`}
+            >
+              <Home className="h-4 w-4" />
+              <span className="mt-0.5 text-[10px] font-extrabold">Home</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={`relative flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+                activeTab === 'history'
+                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-sky-50'
+              }`}
+            >
+              <div className="relative">
+                <Clock className="h-4 w-4" />
+                <span
+                  className={`absolute -right-3.5 -top-1.5 rounded-full px-1 text-[8px] font-extrabold tabular-nums ${
+                    activeTab === 'history'
+                      ? 'bg-amber-300 text-slate-900'
+                      : 'bg-[#0a5ba6] text-white'
+                  }`}
+                >
+                  {totalChecksCount}
+                </span>
+              </div>
+              <span className="mt-0.5 text-[10px] font-extrabold">History</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('chart')}
+              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+                activeTab === 'chart'
+                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-sky-50'
+              }`}
+            >
+              <BarChart3 className="h-4 w-4" />
+              <span className="mt-0.5 text-[10px] font-extrabold">Chart</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+                activeTab === 'settings'
+                  ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-sky-50'
+              }`}
+            >
+              <Settings className="h-4 w-4" />
+              <span className="mt-0.5 text-[10px] font-extrabold">
+                Settings
+              </span>
+            </button>
+          </div>
+
+          {/* Phone Home Indicator Pill */}
+          <div className="mx-auto mt-1.5 h-1 w-28 rounded-full bg-slate-300/90" />
+        </nav>
+      </div>
     </div>
   )
 }

@@ -125,100 +125,97 @@ export default function HistoryView({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Check Counter Summary Hero */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)]">
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#094e96]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#094e96]">
               <Hash className="h-3 w-3" />
               Weight Check Counter
             </span>
-            <h2 className="mt-1 text-lg font-extrabold text-[#0c2749] sm:text-xl">
+            <h2 className="mt-1 text-base font-extrabold text-[#0c2749]">
               How Many Times Checked
             </h2>
-            <p className="text-xs font-medium text-slate-500">
-              Every calculation is tracked with a sequential check number and timestamp.
-            </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={exportCsv}
               disabled={history.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-[#0b4d8c] transition hover:bg-sky-100 disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[11px] font-bold text-[#0b4d8c] disabled:opacity-40"
             >
-              <Download className="h-3.5 w-3.5" />
-              Export CSV
+              <Download className="h-3 w-3" />
+              CSV
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700"
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-3 w-3" />
               Print
             </button>
           </div>
         </div>
 
-        {/* 4 Check Stat Cards */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-2xl border border-sky-200 bg-gradient-to-br from-[#074282] to-[#0f6ec4] p-3.5 text-white shadow-sm">
-            <div className="flex items-center justify-between text-xs font-semibold text-sky-100">
+        {/* 4 Check Stat Cards in 2x2 Phone Grid */}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-2xl border border-sky-200 bg-gradient-to-br from-[#074282] to-[#0f6ec4] p-3 text-white shadow-sm">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-sky-100">
               <span>Total Checked</span>
-              <Hash className="h-4 w-4 text-sky-200" />
+              <Hash className="h-3.5 w-3.5 text-sky-200" />
             </div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl">
+            <div className="mt-0.5 text-2xl font-extrabold tabular-nums">
               {totalChecksCount}
             </div>
-            <div className="mt-0.5 text-[11px] font-medium text-sky-100/90">
+            <div className="text-[10px] font-medium text-sky-100/90">
               {totalChecksCount === 1 ? 'Time Recorded' : 'Times Recorded'}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#cde4fb] bg-[#eef6ff] p-3.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#0d457d]">
+          <div className="rounded-2xl border border-[#cde4fb] bg-[#eef6ff] p-3">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#0d457d]">
               <span>Checked Today</span>
-              <CalendarCheck2 className="h-4 w-4 text-[#0c5ca8]" />
+              <CalendarCheck2 className="h-3.5 w-3.5 text-[#0c5ca8]" />
             </div>
-            <div className="mt-1 text-2xl font-extrabold text-[#0a2b52] tabular-nums sm:text-3xl">
+            <div className="mt-0.5 text-2xl font-extrabold text-[#0a2b52] tabular-nums">
               {checksToday}
             </div>
-            <div className="mt-0.5 text-[11px] font-semibold text-slate-500">
+            <div className="text-[10px] font-semibold text-slate-500">
               Today&apos;s Check-ins
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#c6ebd3] bg-[#eaf9ef] p-3.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#146534]">
+          <div className="rounded-2xl border border-[#c6ebd3] bg-[#eaf9ef] p-3">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#146534]">
               <span>Ideal Range Hits</span>
-              <Award className="h-4 w-4 text-[#16a34a]" />
+              <Award className="h-3.5 w-3.5 text-[#16a34a]" />
             </div>
-            <div className="mt-1 text-2xl font-extrabold text-[#0e4a25] tabular-nums sm:text-3xl">
+            <div className="mt-0.5 text-2xl font-extrabold text-[#0e4a25] tabular-nums">
               {idealRangeHits}
             </div>
-            <div className="mt-0.5 text-[11px] font-semibold text-emerald-700/80">
+            <div className="text-[10px] font-semibold text-emerald-700/80">
               Out of {history.length} saved logs
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#f2dec1] bg-[#fff7eb] p-3.5">
-            <div className="flex items-center justify-between text-xs font-bold text-[#78430b]">
+          <div className="rounded-2xl border border-[#f2dec1] bg-[#fff7eb] p-3">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#78430b]">
               <span>Overall Change</span>
               {weightTrendDelta !== null && weightTrendDelta <= 0 ? (
-                <TrendingDown className="h-4 w-4 text-emerald-600" />
+                <TrendingDown className="h-3.5 w-3.5 text-emerald-600" />
               ) : (
-                <TrendingUp className="h-4 w-4 text-amber-600" />
+                <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
               )}
             </div>
-            <div className="mt-1 text-xl font-extrabold text-[#4d2a05] tabular-nums sm:text-2xl">
+            <div className="mt-0.5 text-xl font-extrabold text-[#4d2a05] tabular-nums">
               {weightTrendDelta === null
                 ? '—'
                 : `${weightTrendDelta > 0 ? '+' : ''}${formatWeight(weightTrendDelta, settings.unitSystem)}`}
             </div>
-            <div className="mt-0.5 text-[11px] font-semibold text-amber-800/80">
+            <div className="text-[10px] font-semibold text-amber-800/80">
               Since earliest check
             </div>
           </div>

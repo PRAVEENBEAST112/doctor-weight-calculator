@@ -97,27 +97,27 @@ export default function SettingsView({
   const activeProfile = profiles.find((p) => p.id === settings.activeProfileId)
 
   return (
-    <div className="space-y-4">
+    <div className="relative space-y-3">
       {savedToast && (
-        <div className="fixed right-4 top-20 z-50 flex items-center gap-2 rounded-2xl bg-[#083b75] px-4 py-2.5 text-xs font-extrabold text-white shadow-xl">
+        <div className="sticky top-2 z-50 flex items-center justify-center gap-2 rounded-2xl bg-[#083b75] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg">
           <Check className="h-4 w-4 text-emerald-400" />
           {savedToast}
         </div>
       )}
 
       {/* Section 1: Patient & Family Profiles */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] sm:p-5">
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-[#0a5ba6]">
               <Users className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#0c2749] sm:text-lg">
+              <h2 className="text-[15px] font-extrabold text-[#0c2749]">
                 Patient &amp; Family Profiles
               </h2>
-              <p className="text-xs font-medium text-slate-500">
-                Save default Age, Height &amp; Weight Goal for quick 1-tap check-ins
+              <p className="text-[11px] font-medium text-slate-500">
+                Save Age, Height &amp; Weight Goal
               </p>
             </div>
           </div>
@@ -135,9 +135,9 @@ export default function SettingsView({
         {showAddForm && (
           <form
             onSubmit={handleCreateProfile}
-            className="mt-3.5 grid grid-cols-1 gap-2.5 rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 sm:grid-cols-4"
+            className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-sky-200 bg-sky-50/70 p-3"
           >
-            <div>
+            <div className="col-span-2">
               <label className="block text-[11px] font-bold text-slate-700">
                 Patient Name
               </label>
@@ -178,7 +178,7 @@ export default function SettingsView({
             </div>
             <div>
               <label className="block text-[11px] font-bold text-slate-700">
-                Goal Weight (kg, opt)
+                Goal (kg, opt)
               </label>
               <div className="mt-1 flex gap-1.5">
                 <input
@@ -200,7 +200,7 @@ export default function SettingsView({
           </form>
         )}
 
-        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-2">
           {profiles.map((prof) => {
             const isActive = prof.id === settings.activeProfileId
             return (

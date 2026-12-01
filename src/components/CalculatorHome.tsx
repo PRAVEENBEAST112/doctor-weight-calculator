@@ -179,27 +179,27 @@ export default function CalculatorHome({
           }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Card 1: Enter Your Details */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] backdrop-blur sm:p-5">
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0e3f78] text-white shadow-sm">
-              <Calculator className="h-4 w-4" />
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)] backdrop-blur">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0e3f78] text-white shadow-sm">
+              <Calculator className="h-3.5 w-3.5" />
             </div>
-            <h2 className="text-base font-extrabold text-[#0c2749] sm:text-lg">
+            <h2 className="text-[15px] font-extrabold text-[#0c2749]">
               Enter Your Details
             </h2>
           </div>
 
           {/* Patient Profile Quick Selector */}
-          <div className="flex items-center gap-1.5">
-            <UserCheck className="h-3.5 w-3.5 text-[#0f5ba7]" />
+          <div className="flex items-center gap-1">
+            <UserCheck className="h-3 w-3 text-[#0f5ba7]" />
             <select
               aria-label="Active Patient Profile"
               value={settings.activeProfileId}
               onChange={(e) => onSelectProfile(e.target.value)}
-              className="rounded-full border border-sky-200 bg-sky-50/90 px-2.5 py-1 text-xs font-bold text-[#0c3c72] outline-none transition hover:border-sky-300 focus:ring-2 focus:ring-sky-400/40"
+              className="max-w-[125px] truncate rounded-full border border-sky-200 bg-sky-50/90 px-2 py-0.5 text-[11px] font-bold text-[#0c3c72] outline-none"
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -210,36 +210,36 @@ export default function CalculatorHome({
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {/* Row 1: Age */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-3 py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
-                <Calendar className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
+                <Calendar className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="age-input"
-                  className="block text-sm font-bold text-[#0e294b] sm:text-[15px]"
+                  className="block truncate text-[13px] font-bold text-[#0e294b]"
                 >
                   Age (Years)
                 </label>
-                <span className="text-[11px] font-medium text-slate-500">
-                  Chart Group: {result.ageGroupLabel}
+                <span className="block truncate text-[10px] font-medium text-slate-500">
+                  Group: {result.ageGroupLabel}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 aria-label="Decrease age"
                 onClick={() => onChangeInputs(Math.max(10, age - 1), heightCm, weightKg)}
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-3 w-3" />
               </button>
-              <div className="flex w-32 items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-3 py-1.5 shadow-inner focus-within:border-[#0a5ba6] focus-within:ring-2 focus-within:ring-sky-300/40 sm:w-40">
+              <div className="flex w-[108px] items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-2.5 py-1 shadow-inner focus-within:border-[#0a5ba6]">
                 <input
                   id="age-input"
                   type="number"
@@ -247,54 +247,54 @@ export default function CalculatorHome({
                   max={110}
                   value={ageStr}
                   onChange={(e) => commitAge(e.target.value)}
-                  className="w-16 bg-transparent text-lg font-extrabold text-[#0c2340] outline-none tabular-nums"
+                  className="w-12 bg-transparent text-base font-extrabold text-[#0c2340] outline-none tabular-nums"
                 />
-                <span className="text-xs font-semibold text-slate-500">Years</span>
+                <span className="text-[10px] font-semibold text-slate-500">Yrs</span>
               </div>
               <button
                 type="button"
                 aria-label="Increase age"
                 onClick={() => onChangeInputs(Math.min(100, age + 1), heightCm, weightKg)}
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
               </button>
             </div>
           </div>
 
           {/* Row 2: Height */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-3 py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
-                <Ruler className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
+                <Ruler className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="height-input"
-                  className="block text-sm font-bold text-[#0e294b] sm:text-[15px]"
+                  className="block truncate text-[13px] font-bold text-[#0e294b]"
                 >
                   Height ({isImperial ? 'in' : 'cm'})
                 </label>
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="block truncate text-[10px] font-medium text-slate-500">
                   {isImperial
                     ? `${formatHeight(heightCm, 'imperial')} (${heightCm} cm)`
-                    : `Chart Range: 156–190 cm`}
+                    : `Chart: 156–190 cm`}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 aria-label="Decrease height"
                 onClick={() =>
                   onChangeInputs(age, Math.max(120, heightCm - 1), weightKg)
                 }
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-3 w-3" />
               </button>
-              <div className="flex w-32 items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-3 py-1.5 shadow-inner focus-within:border-[#0a5ba6] focus-within:ring-2 focus-within:ring-sky-300/40 sm:w-40">
+              <div className="flex w-[108px] items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-2.5 py-1 shadow-inner focus-within:border-[#0a5ba6]">
                 <input
                   id="height-input"
                   type="number"
@@ -302,9 +302,9 @@ export default function CalculatorHome({
                   max={isImperial ? 90 : 230}
                   value={heightStr}
                   onChange={(e) => commitHeight(e.target.value)}
-                  className="w-16 bg-transparent text-lg font-extrabold text-[#0c2340] outline-none tabular-nums"
+                  className="w-12 bg-transparent text-base font-extrabold text-[#0c2340] outline-none tabular-nums"
                 />
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-[10px] font-semibold text-slate-500">
                   {isImperial ? 'in' : 'cm'}
                 </span>
               </div>
@@ -314,33 +314,33 @@ export default function CalculatorHome({
                 onClick={() =>
                   onChangeInputs(age, Math.min(220, heightCm + 1), weightKg)
                 }
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
               </button>
             </div>
           </div>
 
           {/* Row 3: Current Weight */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-3 py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
-                <Scale className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#dceeff] text-[#0c4a8a]">
+                <Scale className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="weight-input"
-                  className="block text-sm font-bold text-[#0e294b] sm:text-[15px]"
+                  className="block truncate text-[13px] font-bold text-[#0e294b]"
                 >
                   Current Weight ({unitLabel})
                 </label>
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="block truncate text-[10px] font-medium text-slate-500">
                   BMI: {result.bmi} ({result.bmiCategory})
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 aria-label="Decrease weight"
@@ -351,11 +351,11 @@ export default function CalculatorHome({
                     Number(Math.max(25, weightKg - 0.5).toFixed(1))
                   )
                 }
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-3 w-3" />
               </button>
-              <div className="flex w-32 items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-3 py-1.5 shadow-inner focus-within:border-[#0a5ba6] focus-within:ring-2 focus-within:ring-sky-300/40 sm:w-40">
+              <div className="flex w-[108px] items-center justify-between rounded-xl border border-[#8aa4c2] bg-white px-2.5 py-1 shadow-inner focus-within:border-[#0a5ba6]">
                 <input
                   id="weight-input"
                   type="number"
@@ -364,9 +364,9 @@ export default function CalculatorHome({
                   max={500}
                   value={weightStr}
                   onChange={(e) => commitWeight(e.target.value)}
-                  className="w-16 bg-transparent text-lg font-extrabold text-[#0c2340] outline-none tabular-nums"
+                  className="w-12 bg-transparent text-base font-extrabold text-[#0c2340] outline-none tabular-nums"
                 />
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-[10px] font-semibold text-slate-500">
                   {unitLabel}
                 </span>
               </div>
@@ -380,23 +380,23 @@ export default function CalculatorHome({
                     Number(Math.min(250, weightKg + 0.5).toFixed(1))
                   )
                 }
-                className="flex h-9 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-sky-50 active:scale-95"
+                className="flex h-8 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 active:scale-95"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
               </button>
             </div>
           </div>
         </div>
 
         {/* Primary Calculate CTA matching reference glossy blue->green pill */}
-        <div className="mt-4 flex flex-col items-center">
+        <div className="mt-3 flex flex-col items-center">
           <button
             type="button"
             onClick={onCalculateAndRecord}
-            className="group relative flex w-full max-w-md items-center justify-between rounded-full bg-gradient-to-r from-[#0264c8] via-[#06969c] to-[#0ca638] px-6 py-3 text-white shadow-[0_8px_20px_rgba(8,126,139,0.35)] transition hover:brightness-105 active:scale-[0.99]"
+            className="group relative flex w-full items-center justify-between rounded-full bg-gradient-to-r from-[#0264c8] via-[#06969c] to-[#0ca638] px-5 py-2.5 text-white shadow-[0_6px_16px_rgba(8,126,139,0.35)] transition hover:brightness-105 active:scale-[0.99]"
           >
-            <span className="w-5" />
-            <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-wide">
+            <span className="w-4" />
+            <span className="flex items-center gap-2 text-base font-extrabold tracking-wide">
               <Calculator className="h-5 w-5" />
               Calculate
             </span>
@@ -404,8 +404,8 @@ export default function CalculatorHome({
           </button>
 
           {lastSavedBanner && (
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               {lastSavedBanner}
             </div>
           )}
@@ -413,12 +413,12 @@ export default function CalculatorHome({
       </section>
 
       {/* Card 2: Your Result (Based on Doctor Weight Chart) */}
-      <section className="overflow-hidden rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] backdrop-blur sm:p-5">
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+      <section className="overflow-hidden rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)] backdrop-blur">
+        <div className="mb-3 flex items-center justify-between gap-1.5">
           {/* Ribbon Header */}
-          <div className="-ml-4 flex items-center gap-2 rounded-r-full bg-gradient-to-r from-[#083872] to-[#1362b3] py-1.5 pl-4 pr-5 text-white shadow-sm sm:-ml-5 sm:pl-5">
-            <Target className="h-4 w-4 text-sky-200" />
-            <h2 className="text-sm font-extrabold tracking-wide sm:text-base">
+          <div className="-ml-3.5 flex shrink-0 items-center gap-1.5 rounded-r-full bg-gradient-to-r from-[#083872] to-[#1362b3] py-1 pl-3.5 pr-4 text-white shadow-sm">
+            <Target className="h-3.5 w-3.5 text-sky-200" />
+            <h2 className="text-[13px] font-extrabold tracking-wide">
               Your Result
             </h2>
           </div>
@@ -426,83 +426,83 @@ export default function CalculatorHome({
           <button
             type="button"
             onClick={() => onNavigate('chart')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100/90 px-3 py-1 text-[11px] font-bold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-[#0b4d8c]"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100/90 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:bg-sky-50"
           >
-            <Table2 className="h-3.5 w-3.5 text-[#0b5fa6]" />
-            Based on Doctor Weight Chart ({result.matchedHeightCm} cm • {result.ageGroup})
+            <Table2 className="h-3 w-3 text-[#0b5fa6]" />
+            Based on Weight Chart
           </button>
         </div>
 
         {/* Interpolation / Out-of-bounds clinical note when applicable */}
         {(result.isInterpolated || result.isOutOfChartBounds) && (
-          <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-1.5 text-xs font-medium text-sky-900">
+          <div className="mb-2.5 rounded-xl border border-sky-200 bg-sky-50/70 px-2.5 py-1.5 text-[11px] font-medium text-sky-900">
             {result.isInterpolated
-              ? `Odd height (${result.heightCm} cm) interpolated smoothly between ${result.heightCm - 1} cm and ${result.heightCm + 1} cm chart rows.`
-              : `Height (${result.heightCm} cm) is outside the printed 156–190 cm chart and estimated from chart slope.`}
+              ? `Height ${result.heightCm} cm interpolated between ${result.heightCm - 1} & ${result.heightCm + 1} cm.`
+              : `Height ${result.heightCm} cm estimated outside 156–190 cm chart.`}
           </div>
         )}
 
-        {/* 4 Signature Cards */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {/* 4 Signature Phone Cards in 4-Column Row matching reference screenshot */}
+        <div className="grid grid-cols-4 gap-1.5">
           {/* Card A: Ideal Weight */}
-          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#c7ebd1] bg-[#e5f7ea] p-3 text-center">
-            <div className="flex h-7 w-9 items-center justify-center rounded-lg bg-white/80 text-[#157f3b] shadow-xs">
-              <Scale className="h-4 w-4" />
+          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#c7ebd1] bg-[#e5f7ea] px-1.5 py-2.5 text-center">
+            <div className="flex h-6 w-7 items-center justify-center rounded-md bg-white/80 text-[#157f3b]">
+              <Scale className="h-3.5 w-3.5" />
             </div>
-            <span className="mt-1.5 text-xs font-bold text-[#144327]">
+            <span className="mt-1 text-[10px] font-bold leading-tight text-[#144327]">
               Ideal Weight
             </span>
-            <div className="mt-1 text-xl font-extrabold text-[#0c4a23] tabular-nums sm:text-2xl">
+            <div className="mt-1 text-[15px] font-extrabold leading-none text-[#0c4a23] tabular-nums">
               {formatWeightNumber(result.idealWeightKg, settings.unitSystem)}{' '}
-              <span className="text-sm font-bold">{unitLabel}</span>
+              <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
 
           {/* Card B: +10% Weight */}
-          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#f5dfa3] bg-[#fff3cf] p-3 text-center">
-            <span className="rounded-full bg-[#f59e0b] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-xs">
+          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#f5dfa3] bg-[#fff3cf] px-1.5 py-2.5 text-center">
+            <span className="rounded-full bg-[#f59e0b] px-2 py-0.5 text-[9px] font-extrabold text-white">
               +10%
             </span>
-            <span className="mt-1.5 text-xs font-bold text-[#573409]">
+            <span className="mt-1 text-[10px] font-bold leading-tight text-[#573409]">
               +10% Weight
             </span>
-            <div className="mt-1 text-xl font-extrabold text-[#6b3406] tabular-nums sm:text-2xl">
+            <div className="mt-1 text-[15px] font-extrabold leading-none text-[#6b3406] tabular-nums">
               {formatWeightNumber(result.plus10WeightKg, settings.unitSystem)}{' '}
-              <span className="text-sm font-bold">{unitLabel}</span>
+              <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
 
           {/* Card C: Current Weight */}
-          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#bfe1f9] bg-[#dff0fc] p-3 text-center">
-            <div className="flex h-7 w-9 items-center justify-center rounded-lg bg-white/80 text-[#0c5699] shadow-xs">
-              <Scale className="h-4 w-4" />
+          <div className="flex flex-col items-center justify-between rounded-2xl border border-[#bfe1f9] bg-[#dff0fc] px-1.5 py-2.5 text-center">
+            <div className="flex h-6 w-7 items-center justify-center rounded-md bg-white/80 text-[#0c5699]">
+              <Scale className="h-3.5 w-3.5" />
             </div>
-            <span className="mt-1.5 text-xs font-bold text-[#0f345b]">
+            <span className="mt-1 text-[10px] font-bold leading-tight text-[#0f345b]">
               Current Weight
             </span>
-            <div className="mt-1 text-xl font-extrabold text-[#082444] tabular-nums sm:text-2xl">
+            <div className="mt-1 text-[15px] font-extrabold leading-none text-[#082444] tabular-nums">
               {formatWeightNumber(result.currentWeightKg, settings.unitSystem)}{' '}
-              <span className="text-sm font-bold">{unitLabel}</span>
+              <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
 
           {/* Card D: Weight Status */}
           <div
-            className={`flex flex-col items-center justify-between rounded-2xl border p-3 text-center transition ${statusTheme.cardBg} ${
+            className={`flex flex-col items-center justify-between rounded-2xl border px-1 py-2 text-center transition ${statusTheme.cardBg} ${
               activeSubFocus === 'status' ? 'ring-2 ring-[#0b5fa6]' : ''
             }`}
           >
-            <HeartPulse className={`h-5 w-5 ${statusTheme.heartColor}`} />
-            <span className="mt-1 text-xs font-bold text-[#2b1b3d]">
+            <HeartPulse className={`h-4 w-4 ${statusTheme.heartColor}`} />
+            <span className="mt-0.5 text-[10px] font-bold leading-tight text-[#2b1b3d]">
               Weight Status
             </span>
             <span
-              className={`mt-1 rounded-full px-3 py-0.5 text-xs font-extrabold shadow-xs ${statusTheme.pillBg}`}
+              className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold leading-tight ${statusTheme.pillBg}`}
             >
               {result.status}
             </span>
             <span
-              className={`mt-1 text-[11px] font-extrabold tabular-nums ${statusTheme.deltaColor}`}
+              className={`mt-0.5 text-[8.5px] font-extrabold leading-tight tabular-nums ${statusTheme.deltaColor}`}
             >
               {statusTheme.deltaText}
             </span>
@@ -510,20 +510,20 @@ export default function CalculatorHome({
         </div>
 
         {/* Summary Pill Strip */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-          <div className="flex-1 rounded-xl bg-[#e9f2fb] px-3 py-2 text-center text-[#102e52] tabular-nums">
-            Ideal Weight :{' '}
+        <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[10px] font-bold">
+          <div className="flex-1 rounded-xl bg-[#e9f2fb] px-2 py-1.5 text-center text-[#102e52] tabular-nums">
+            Ideal :{' '}
             <span className="font-extrabold">
               {formatWeight(result.idealWeightKg, settings.unitSystem)}
             </span>
-            <span className="mx-2 text-slate-400">|</span>
-            +10% Weight :{' '}
+            <span className="mx-1.5 text-slate-400">|</span>
+            +10% :{' '}
             <span className="font-extrabold">
               {formatWeight(result.plus10WeightKg, settings.unitSystem)}
             </span>
           </div>
-          <div className="rounded-xl bg-[#e2effc] px-3.5 py-2 text-center text-[#0b2b50] tabular-nums">
-            Current Weight :{' '}
+          <div className="rounded-xl bg-[#e2effc] px-2.5 py-1.5 text-center text-[#0b2b50] tabular-nums">
+            Current :{' '}
             <span className="font-extrabold">
               {formatWeight(result.currentWeightKg, settings.unitSystem)}
             </span>
@@ -531,15 +531,15 @@ export default function CalculatorHome({
         </div>
 
         {/* Dynamic Visual Range Gauge */}
-        <div className="mt-5 px-2 pb-1">
+        <div className="mt-4 px-1.5 pb-0.5">
           {/* Floating Marker Callout */}
-          <div className="relative h-8">
+          <div className="relative h-7">
             <div
               className="absolute -translate-x-1/2 transition-all duration-300"
               style={{ left: `${markerPercent}%` }}
             >
               <div
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-extrabold text-white shadow-md tabular-nums ${statusTheme.pinBg}`}
+                className={`whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md tabular-nums ${statusTheme.pinBg}`}
               >
                 Your Weight: {formatWeight(result.currentWeightKg, settings.unitSystem)}
               </div>
@@ -573,7 +573,7 @@ export default function CalculatorHome({
           </div>
 
           {/* Threshold Labels */}
-          <div className="mt-2.5 grid grid-cols-3 text-center text-[11px] leading-tight sm:text-xs">
+          <div className="mt-2 grid grid-cols-3 text-center text-[10px] leading-tight">
             <div>
               <div className="font-extrabold text-[#0c2d52] tabular-nums">
                 &lt; {formatWeight(result.idealWeightKg, settings.unitSystem)}
@@ -667,23 +667,23 @@ export default function CalculatorHome({
       </section>
 
       {/* Card 3: History Preview with Total Checked Counter */}
-      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] backdrop-blur sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e6f1fc] text-[#0b4782]">
-              <Clock className="h-5 w-5" />
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)] backdrop-blur">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e6f1fc] text-[#0b4782]">
+              <Clock className="h-4 w-4" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-[#0c2749]">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-sm font-extrabold text-[#0c2749]">
                   History
                 </h3>
-                <span className="inline-flex items-center rounded-full bg-[#0a5ba6] px-2.5 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-[#0a5ba6] px-2 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
                   Checked {totalChecksCount} {totalChecksCount === 1 ? 'Time' : 'Times'}
                 </span>
               </div>
-              <p className="text-xs font-medium text-slate-500">
-                Your past calculations &amp; check-in counter
+              <p className="text-[11px] font-medium text-slate-500">
+                Your past calculations
               </p>
             </div>
           </div>
@@ -691,10 +691,10 @@ export default function CalculatorHome({
           <button
             type="button"
             onClick={() => onNavigate('history')}
-            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0a5ba6] transition hover:text-[#063970]"
+            className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-[#0a5ba6]"
           >
-            View All ({history.length})
-            <ChevronRight className="h-4 w-4" />
+            View All
+            <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
@@ -703,62 +703,52 @@ export default function CalculatorHome({
             No calculations saved yet. Press <strong>Calculate</strong> above to record Check #1.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[#dce9f7]">
-            <table className="w-full min-w-[540px] text-left text-xs">
+          <div className="phone-scroll overflow-x-auto rounded-2xl border border-[#dce9f7]">
+            <table className="w-full text-left text-[10.5px]">
               <thead>
-                <tr className="bg-[#dfeaf6] text-[11px] font-extrabold text-[#123258]">
-                  <th className="px-3 py-2">Check #</th>
-                  <th className="px-3 py-2">Date</th>
-                  <th className="px-2.5 py-2 text-center">Age (Y)</th>
-                  <th className="px-2.5 py-2 text-center">
-                    Height ({isImperial ? 'ft' : 'cm'})
-                  </th>
-                  <th className="px-2.5 py-2 text-center">
-                    Weight ({unitLabel})
-                  </th>
-                  <th className="px-2.5 py-2 text-center">
-                    Ideal ({unitLabel})
-                  </th>
-                  <th className="px-2.5 py-2 text-center">
-                    +10% ({unitLabel})
-                  </th>
-                  <th className="px-3 py-2 text-right">Status</th>
+                <tr className="bg-[#dfeaf6] text-[10px] font-extrabold text-[#123258]">
+                  <th className="px-2 py-1.5">Date</th>
+                  <th className="px-1.5 py-1.5 text-center">Age</th>
+                  <th className="px-1.5 py-1.5 text-center">Ht</th>
+                  <th className="px-1.5 py-1.5 text-center">Wt</th>
+                  <th className="px-1.5 py-1.5 text-center">Ideal</th>
+                  <th className="px-1.5 py-1.5 text-center">+10%</th>
+                  <th className="px-2 py-1.5 text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white font-semibold text-slate-800 tabular-nums">
-                {history.slice(0, 4).map((item) => {
+                {history.slice(0, 3).map((item) => {
                   const d = new Date(item.timestamp)
                   const dateLabel = d.toLocaleDateString('en-GB', {
                     day: '2-digit',
                     month: 'short',
-                    year: 'numeric',
                   })
                   return (
                     <tr key={item.id} className="hover:bg-sky-50/50">
-                      <td className="px-3 py-2.5 font-extrabold text-[#0a5ba6]">
-                        #{item.checkNumber}
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        <span className="mr-1 font-extrabold text-[#0a5ba6]">
+                          #{item.checkNumber}
+                        </span>
+                        <span className="text-slate-600">{dateLabel}</span>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-slate-700">
-                        {dateLabel}
-                      </td>
-                      <td className="px-2.5 py-2.5 text-center">{item.age}</td>
-                      <td className="px-2.5 py-2.5 text-center">
+                      <td className="px-1.5 py-2 text-center">{item.age}</td>
+                      <td className="px-1.5 py-2 text-center">
                         {isImperial
                           ? formatHeight(item.heightCm, 'imperial')
                           : item.heightCm}
                       </td>
-                      <td className="px-2.5 py-2.5 text-center font-extrabold text-[#0c2749]">
+                      <td className="px-1.5 py-2 text-center font-extrabold text-[#0c2749]">
                         {formatWeightNumber(item.weightKg, settings.unitSystem)}
                       </td>
-                      <td className="px-2.5 py-2.5 text-center text-emerald-700">
+                      <td className="px-1.5 py-2 text-center text-emerald-700">
                         {formatWeightNumber(item.idealKg, settings.unitSystem)}
                       </td>
-                      <td className="px-2.5 py-2.5 text-center text-amber-800">
+                      <td className="px-1.5 py-2 text-center text-amber-800">
                         {formatWeightNumber(item.plus10Kg, settings.unitSystem)}
                       </td>
-                      <td className="px-3 py-2.5 text-right">
+                      <td className="px-2 py-2 text-right">
                         <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white ${
+                          className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-extrabold whitespace-nowrap text-white ${
                             item.status === 'Overweight'
                               ? 'bg-[#dc2626]'
                               : item.status === 'Underweight'
