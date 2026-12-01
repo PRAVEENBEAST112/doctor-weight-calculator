@@ -1,3 +1,424 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import { BarChart3, Clock, Home, Settings } from 'lucide-react'
+import CalculatorHome from './components/CalculatorHome'
+import DigitalChartView from './components/DigitalChartView'
+import Header from './components/Header'
+import HistoryView from './components/HistoryView'
+import SettingsView from './components/SettingsView'
+import { calculateDoctorWeight } from './data/doctorWeightChart'
+import {
+  ActiveTab,
+  AppSettings,
+  PatientProfile,
+  WeightCheckRecord,
+} from './types'
+
+const STORAGE_KEYS = {
+  SETTINGS: 'dwc_settings_v1',
+  PROFILES: 'dwc_profiles_v1',
+  HISTORY: 'dwc_history_v1',
+  TOTAL_CHECKS: 'dwc_total_checks_v1',
+}
+
+const DEFAULT_PROFILES: PatientProfile[] = [
+  {
+    id: 'profile-self',
+    name: 'Self (Default)',
+    age: 33,
+    heightCm: 176,
+    targetWeightKg: 70,
+  },
+  {
+    id: 'profile-guest',
+    name: 'Clinic Patient',
+    age: 28,
+    heightCm: 170,
+  },
+]
+
+const DEFAULT_SETTINGS: AppSettings = {
+  unitSystem: 'metric',
+  oddHeightMode: 'interpolate',
+  chartStyle: 'classic',
+  largeTextChart: false,
+  autoSaveHistory: true,
+  preventDuplicateConsecutive: true,
+  showHealthInsights: true,
+  clinicTitleSubtitle: 'Age • Height • Weight Calculator',
+  activeProfileId: 'profile-self',
+}
+
+const INITIAL_SAMPLE_HISTORY: WeightCheckRecord[] = [
+  {
+    id: 'seed-3',
+    checkNumber: 3,
+    timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    profileName: 'Self (Default)',
+    age: 33,
+    heightCm: 176,
+    weightKg: 78,
+    idealKg: 69,
+    plus10Kg: 75.9,
+    bmi: 25.2,
+    status: 'Overweight',
+  },
+  {
+    id: 'seed-2',
+    checkNumber: 2,
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
+    profileName: 'Self (Default)',
+    age: 33,
+    heightCm: 176,
+    weightKg: 74.5,
+    idealKg: 69,
+    plus10Kg: 75.9,
+    bmi: 24.1,
+    status: 'Ideal Range',
+  },
+  {
+    id: 'seed-1',
+    checkNumber: 1,
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
+    profileName: 'Self (Default)',
+    age: 33,
+    heightCm: 176,
+    weightKg: 79.5,
+    idealKg: 69,
+    plus10Kg: 75.9,
+    bmi: 25.7,
+    status: 'Overweight',
+  },
+]
+
+function loadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return fallback
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
 export default function App() {
-  return <div className="min-h-screen flex items-center justify-center"></div>
+  const [activeTab, setActiveTab] = useState<ActiveTab>('home')
+  const [activeSubFocus, setActiveSubFocus] = useState<
+    'calculator' | 'bmi' | 'status'
+  >('calculator')
+
+  const [settings, setSettings] = useState<AppSettings>(() =>
+    loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
+  )
+  const [profiles, setProfiles] = useState<PatientProfile[]>(() =>
+    loadJson(STORAGE_KEYS.PROFILES, DEFAULT_PROFILES)
+  )
+  const [history, setHistory] = useState<WeightCheckRecord[]>(() =>
+    loadJson(STORAGE_KEYS.HISTORY, INITIAL_SAMPLE_HISTORY)
+  )
+  const [totalChecksCount, setTotalChecksCount] = useState<number>(() =>
+    loadJson(STORAGE_KEYS.TOTAL_CHECKS, INITIAL_SAMPLE_HISTORY.length)
+  )
+
+  const [age, setAge] = useState<number>(33)
+  const [heightCm, setHeightCm] = useState<number>(176)
+  const [weightKg, setWeightKg] = useState<number>(78)
+  const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings))
+  }, [settings])
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(profiles))
+  }, [profiles])
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history))
+  }, [history])
+
+  useEffect(() => {
+    localStorage.setItem(
+      STORAGE_KEYS.TOTAL_CHECKS,
+      JSON.stringify(totalChecksCount)
+    )
+  }, [totalChecksCount])
+
+  const result = useMemo(
+    () =>
+      calculateDoctorWeight(age, heightCm, weightKg, settings.oddHeightMode),
+    [age, heightCm, weightKg, settings.oddHeightMode]
+  )
+
+  const handleUpdateSettings = (partial: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...partial }))
+  }
+
+  const handleSelectProfile = (profileId: string) => {
+    const found = profiles.find((p) => p.id === profileId)
+    setSettings((prev) => ({ ...prev, activeProfileId: profileId }))
+    if (found) {
+      setAge(found.age)
+      setHeightCm(found.heightCm)
+    }
+  }
+
+  const handleCalculateAndRecord = () => {
+    const activeProfile = profiles.find(
+      (p) => p.id === settings.activeProfileId
+    )
+    const profileName = activeProfile?.name || 'Self'
+
+    if (!settings.autoSaveHistory) {
+      setLastSavedBanner('Result updated (Auto-save is off in Settings)')
+      setTimeout(() => setLastSavedBanner(null), 2600)
+      return
+    }
+
+    // Optional duplicate guard within 10 seconds
+    if (settings.preventDuplicateConsecutive && history.length > 0) {
+      const latest = history[0]
+      const elapsedMs = Date.now() - new Date(latest.timestamp).getTime()
+      if (
+        elapsedMs < 10000 &&
+        latest.age === age &&
+        latest.heightCm === heightCm &&
+        latest.weightKg === weightKg
+      ) {
+        setLastSavedBanner(
+          `Already recorded as Check #${latest.checkNumber} (Total Checked: ${totalChecksCount})`
+        )
+        setTimeout(() => setLastSavedBanner(null), 2600)
+        return
+      }
+    }
+
+    const nextCheckNum = totalChecksCount + 1
+    const newRecord: WeightCheckRecord = {
+      id: `chk-${Date.now()}`,
+      checkNumber: nextCheckNum,
+      timestamp: new Date().toISOString(),
+      profileName,
+      age,
+      heightCm,
+      weightKg,
+      idealKg: result.idealWeightKg,
+      plus10Kg: result.plus10WeightKg,
+      bmi: result.bmi,
+      status: result.status,
+    }
+
+    setTotalChecksCount(nextCheckNum)
+    setHistory((prev) => [newRecord, ...prev])
+    setLastSavedBanner(
+      `Check #${nextCheckNum} recorded! Total Checked: ${nextCheckNum} times`
+    )
+    setTimeout(() => setLastSavedBanner(null), 3200)
+  }
+
+  const handleDeleteRecord = (id: string) => {
+    setHistory((prev) => prev.filter((r) => r.id !== id))
+  }
+
+  const handleClearHistory = () => {
+    setHistory([])
+    setTotalChecksCount(0)
+  }
+
+  const handleLoadRecordIntoCalculator = (record: WeightCheckRecord) => {
+    setAge(record.age)
+    setHeightCm(record.heightCm)
+    setWeightKg(record.weightKg)
+    setActiveTab('home')
+  }
+
+  const handleApplyCellToCalculator = (ageMid: number, cellHeightCm: number) => {
+    setAge(ageMid)
+    setHeightCm(cellHeightCm)
+    setActiveTab('home')
+    setActiveSubFocus('calculator')
+  }
+
+  const handleAddProfile = (profileData: Omit<PatientProfile, 'id'>) => {
+    const id = `prof-${Date.now()}`
+    const created: PatientProfile = { id, ...profileData }
+    setProfiles((prev) => [...prev, created])
+    setSettings((prev) => ({ ...prev, activeProfileId: id }))
+    setAge(created.age)
+    setHeightCm(created.heightCm)
+  }
+
+  const handleUpdateProfile = (updated: PatientProfile) => {
+    setProfiles((prev) =>
+      prev.map((p) => (p.id === updated.id ? updated : p))
+    )
+  }
+
+  const handleDeleteProfile = (id: string) => {
+    setProfiles((prev) => {
+      const remaining = prev.filter((p) => p.id !== id)
+      if (settings.activeProfileId === id && remaining.length > 0) {
+        setSettings((s) => ({ ...s, activeProfileId: remaining[0].id }))
+      }
+      return remaining
+    })
+  }
+
+  const handleResetAllData = () => {
+    setSettings(DEFAULT_SETTINGS)
+    setProfiles(DEFAULT_PROFILES)
+    setHistory([])
+    setTotalChecksCount(0)
+    setAge(33)
+    setHeightCm(176)
+    setWeightKg(73)
+  }
+
+  return (
+    <div className="min-h-screen pb-24">
+      <Header
+        activeTab={activeTab}
+        activeSubFocus={activeSubFocus}
+        totalChecksCount={totalChecksCount}
+        subtitle={settings.clinicTitleSubtitle}
+        onSelectTab={setActiveTab}
+        onSelectSubFocus={setActiveSubFocus}
+      />
+
+      <main
+        className={`mx-auto px-3.5 pt-4 transition-all sm:px-6 ${
+          activeTab === 'chart' ? 'max-w-6xl' : 'max-w-4xl'
+        }`}
+      >
+        {activeTab === 'home' && (
+          <CalculatorHome
+            age={age}
+            heightCm={heightCm}
+            weightKg={weightKg}
+            result={result}
+            history={history}
+            totalChecksCount={totalChecksCount}
+            settings={settings}
+            profiles={profiles}
+            activeSubFocus={activeSubFocus}
+            lastSavedBanner={lastSavedBanner}
+            onChangeInputs={(nextAge, nextH, nextW) => {
+              setAge(nextAge)
+              setHeightCm(nextH)
+              setWeightKg(nextW)
+            }}
+            onCalculateAndRecord={handleCalculateAndRecord}
+            onSelectProfile={handleSelectProfile}
+            onNavigate={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'history' && (
+          <HistoryView
+            history={history}
+            totalChecksCount={totalChecksCount}
+            settings={settings}
+            onDeleteRecord={handleDeleteRecord}
+            onClearHistory={handleClearHistory}
+            onLoadRecordIntoCalculator={handleLoadRecordIntoCalculator}
+            onNavigate={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'chart' && (
+          <DigitalChartView
+            result={result}
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+            onApplyCellToCalculator={handleApplyCellToCalculator}
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            settings={settings}
+            profiles={profiles}
+            history={history}
+            totalChecksCount={totalChecksCount}
+            onUpdateSettings={handleUpdateSettings}
+            onAddProfile={handleAddProfile}
+            onUpdateProfile={handleUpdateProfile}
+            onDeleteProfile={handleDeleteProfile}
+            onSelectProfile={handleSelectProfile}
+            onResetAllData={handleResetAllData}
+          />
+        )}
+      </main>
+
+      {/* Sticky Bottom Navigation Bar matching reference design */}
+      <nav
+        aria-label="Primary Bottom Navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-sky-200/80 bg-white/95 px-3 py-2 shadow-[0_-6px_24px_rgba(12,62,118,0.10)] backdrop-blur-md"
+      >
+        <div className="mx-auto grid max-w-xl grid-cols-4 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              activeTab === 'home'
+                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                : 'text-slate-700 hover:bg-sky-50'
+            }`}
+          >
+            <Home className="h-5 w-5" />
+            <span className="mt-0.5 text-[11px] font-extrabold">Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('history')}
+            className={`relative flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              activeTab === 'history'
+                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                : 'text-slate-700 hover:bg-sky-50'
+            }`}
+          >
+            <div className="relative">
+              <Clock className="h-5 w-5" />
+              <span
+                className={`absolute -right-3.5 -top-1.5 rounded-full px-1.5 text-[9px] font-extrabold tabular-nums ${
+                  activeTab === 'history'
+                    ? 'bg-amber-300 text-slate-900'
+                    : 'bg-[#0a5ba6] text-white'
+                }`}
+              >
+                {totalChecksCount}
+              </span>
+            </div>
+            <span className="mt-0.5 text-[11px] font-extrabold">History</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('chart')}
+            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              activeTab === 'chart'
+                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                : 'text-slate-700 hover:bg-sky-50'
+            }`}
+          >
+            <BarChart3 className="h-5 w-5" />
+            <span className="mt-0.5 text-[11px] font-extrabold">Chart</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('settings')}
+            className={`flex flex-col items-center justify-center rounded-full py-1.5 transition ${
+              activeTab === 'settings'
+                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-md'
+                : 'text-slate-700 hover:bg-sky-50'
+            }`}
+          >
+            <Settings className="h-5 w-5" />
+            <span className="mt-0.5 text-[11px] font-extrabold">Settings</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  )
 }
