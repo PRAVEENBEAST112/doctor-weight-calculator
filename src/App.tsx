@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { BarChart3, Clock, Home, RefreshCw, Settings } from 'lucide-react'
+import AuthGate from './components/AuthGate'
 import CalculatorHome from './components/CalculatorHome'
 import DigitalChartView from './components/DigitalChartView'
 import Header, { QuickFeatureBanner } from './components/Header'
@@ -146,6 +147,7 @@ export default function App() {
   const [weightKg, setWeightKg] = useState<number>(78)
   const [lastSavedBanner, setLastSavedBanner] = useState<string | null>(null)
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
+  const [isUnlocked, setIsUnlocked] = useState(false)
   const [showSplash, setShowSplash] = useState<boolean>(() => {
     try {
       const last = Number(
@@ -251,11 +253,20 @@ export default function App() {
     }
   }
 
-  const handleCalculateAndRecord = () => {
+  const handleCalculateAndRecord = (personalInfo?: {
+    name?: string
+    armyNo?: string
+    rank?: string
+    trade?: string
+    dob?: string
+  }) => {
     const activeProfile = profiles.find(
       (p) => p.id === settings.activeProfileId
     )
-    const profileName = activeProfile?.name || 'Self'
+    const customLabel = [personalInfo?.rank, personalInfo?.name?.trim()]
+      .filter(Boolean)
+      .join(' ')
+    const profileName = customLabel || activeProfile?.name || 'Common'
 
     if (!settings.autoSaveHistory) {
       setLastSavedBanner('Result updated (Auto-save is off in Settings)')
@@ -287,6 +298,11 @@ export default function App() {
       checkNumber: nextCheckNum,
       timestamp: new Date().toISOString(),
       profileName,
+      personName: personalInfo?.name?.trim() || undefined,
+      armyNo: personalInfo?.armyNo?.trim() || undefined,
+      rank: personalInfo?.rank || undefined,
+      trade: personalInfo?.trade?.trim() || undefined,
+      dob: personalInfo?.dob || undefined,
       age,
       heightCm,
       weightKg,
@@ -364,9 +380,18 @@ export default function App() {
     setWeightKg(73)
   }
 
+  if (!isUnlocked && !showSplash) {
+    return (
+      <AuthGate
+        canPromptBiometrics={!showSplash}
+        onUnlock={() => setIsUnlocked(true)}
+      />
+    )
+  }
+
   return (
     <div className="flex min-h-dvh w-full justify-center bg-gradient-to-b from-[#dcebfb] via-[#eaf3fc] to-[#dfeefb]">
-      <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden">
+      <div className="relative flex h-dvh w-full max-w-[480px] flex-col overflow-hidden sm:max-w-[640px] md:max-w-[780px] lg:max-w-[980px] xl:max-w-[1080px]">
         {/* Pinned Top Header */}
         <div className="z-30 shrink-0 bg-[#05356c] pt-[env(safe-area-inset-top)]">
           <Header

@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  Award,
   Calculator,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Droplets,
@@ -16,6 +20,7 @@ import {
   Sparkles,
   Table2,
   Target,
+  User,
   UserCheck,
   X,
 } from 'lucide-react'
@@ -32,6 +37,67 @@ import {
   WeightCheckRecord,
 } from '../types'
 
+function AnimatedNumber({
+  value,
+  triggerKey,
+  decimals = 1,
+  showSign = false,
+}: {
+  value: number
+  triggerKey: number
+  decimals?: number
+  showSign?: boolean
+}) {
+  const [display, setDisplay] = useState(value)
+  const lastTriggerRef = useRef(0)
+
+  useEffect(() => {
+    if (triggerKey === 0) {
+      setDisplay(value)
+      return
+    }
+
+    const shouldReplayFromZero = triggerKey !== lastTriggerRef.current
+    lastTriggerRef.current = triggerKey
+    const startVal = shouldReplayFromZero ? 0 : display
+    const endVal = value
+
+    let frameId = 0
+    const duration = 1000
+    const startTime = performance.now()
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime
+      const t = Math.min(1, elapsed / duration)
+      const eased = 1 - Math.pow(1 - t, 3)
+      const current = startVal + (endVal - startVal) * eased
+      setDisplay(current)
+      if (t < 1) {
+        frameId = requestAnimationFrame(tick)
+      } else {
+        setDisplay(endVal)
+      }
+    }
+
+    frameId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frameId)
+  }, [value, triggerKey])
+
+  const rounded = Number(display.toFixed(decimals))
+  const prefix = showSign && rounded > 0 ? '+' : ''
+  return <>{`${prefix}${rounded.toFixed(decimals)}`}</>
+}
+
+const RANK_OPTIONS = [
+  'Sep',
+  'NK',
+  'HAV',
+  'HMT',
+  'NB SUB',
+  'SUB',
+  'SUB MAJ',
+] as const
+
 interface CalculatorHomeProps {
   age: number
   heightCm: number
@@ -44,7 +110,11 @@ interface CalculatorHomeProps {
   activeSubFocus: 'calculator' | 'bmi' | 'status'
   lastSavedBanner: string | null
   onChangeInputs: (age: number, heightCm: number, weightKg: number) => void
-  onCalculateAndRecord: () => void
+  onCalculateAndRecord: (personalInfo?: {
+    name?: string
+    rank?: string
+    dob?: string
+  }) => void
   onSelectProfile: (profileId: string) => void
   onNavigate: (tab: ActiveTab) => void
 }
@@ -76,6 +146,152 @@ export default function CalculatorHome({
     isImperial ? (weightKg * 2.20462).toFixed(1) : String(weightKg)
   )
   const [showStepsModal, setShowStepsModal] = useState(false)
+  const [calcAnimKey, setCalcAnimKey] = useState(0)
+  const [gaugeFromZero, setGaugeFromZero] = useState(false)
+  const [modeDropdownOpen, setModeDropdownOpen] = useState(false)
+  const [rankDropdownOpen, setRankDropdownOpen] = useState(false)
+  const [dobCalendarOpen, setDobCalendarOpen] = useState(false)
+  const [calMonth, setCalMonth] = useState<number>(() => new Date().getMonth())
+  const [calYear, setCalYear] = useState<number>(() => 1995)
+  const modeDropdownRef = useRef<HTMLDivElement>(null)
+  const rankDropdownRef = useRef<HTMLDivElement>(null)
+  const dobCalendarRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (
+        modeDropdownRef.current &&
+        !modeDropdownRef.current.contains(e.target as Node)
+      ) {
+        setModeDropdownOpen(false)
+      }
+      if (
+        rankDropdownRef.current &&
+        !rankDropdownRef.current.contains(e.target as Node)
+      ) {
+        setRankDropdownOpen(false)
+      }
+      if (
+        dobCalendarRef.current &&
+        !dobCalendarRef.current.contains(e.target as Node)
+      ) {
+        setDobCalendarOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
+  const [detailsMode, setDetailsMode] = useState<'common' | 'personal'>(() => {
+    try {
+      return localStorage.getItem('dwc_details_mode_v1') === 'personal'
+        ? 'personal'
+        : 'common'
+    } catch {
+      return 'common'
+    }
+  })
+  const [personName, setPersonName] = useState<string>(() => {
+    try {
+      return localStorage.getItem('dwc_person_name_v1') || ''
+    } catch {
+      return ''
+    }
+  })
+  const [personRank, setPersonRank] = useState<string>(() => {
+    try {
+      return localStorage.getItem('dwc_person_rank_v1') || 'Sep'
+    } catch {
+      return 'Sep'
+    }
+  })
+  const [personDob, setPersonDob] = useState<string>(() => {
+    try {
+      return localStorage.getItem('dwc_person_dob_v1') || ''
+    } catch {
+      return ''
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dwc_details_mode_v1', detailsMode)
+    } catch {}
+  }, [detailsMode])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dwc_person_name_v1', personName)
+    } catch {}
+  }, [personName])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dwc_person_rank_v1', personRank)
+    } catch {}
+  }, [personRank])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dwc_person_dob_v1', personDob)
+    } catch {}
+  }, [personDob])
+
+  const applyDobDate = (day: number, monthIndex: number, year: number) => {
+    const today = new Date()
+    let calculatedAge = today.getFullYear() - year
+    const m = today.getMonth() - monthIndex
+    if (m < 0 || (m === 0 && today.getDate() < day)) {
+      calculatedAge--
+    }
+    if (calculatedAge >= 10 && calculatedAge <= 110) {
+      onChangeInputs(calculatedAge, heightCm, weightKg)
+    }
+  }
+
+  const handleDobManualChange = (raw: string) => {
+    const isDeleting = raw.length < personDob.length
+    const digits = raw.replace(/\D/g, '').slice(0, 8)
+    let formatted = digits
+
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
+    } else if (digits.length === 4 && !isDeleting) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/`
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`
+    } else if (digits.length === 2 && !isDeleting) {
+      formatted = `${digits}/`
+    }
+
+    setPersonDob(formatted)
+
+    if (digits.length === 8) {
+      const day = Number(digits.slice(0, 2))
+      const month = Number(digits.slice(2, 4))
+      const year = Number(digits.slice(4, 8))
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        const d = new Date(year, month - 1, day)
+        if (
+          d.getFullYear() === year &&
+          d.getMonth() === month - 1 &&
+          d.getDate() === day
+        ) {
+          setCalMonth(month - 1)
+          setCalYear(year)
+          applyDobDate(day, month - 1, year)
+        }
+      }
+    }
+  }
+
+  const handleSelectCalendarDay = (day: number) => {
+    const dd = String(day).padStart(2, '0')
+    const mm = String(calMonth + 1).padStart(2, '0')
+    setPersonDob(`${dd}/${mm}/${calYear}`)
+    applyDobDate(day, calMonth, calYear)
+    setDobCalendarOpen(false)
+  }
 
   useEffect(() => {
     setAgeStr(String(age))
@@ -181,7 +397,7 @@ export default function CalculatorHome({
           }
 
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start">
       {/* Card 1: Enter Your Details */}
       <section className="rounded-3xl border border-white/90 bg-white/95 p-3.5 shadow-[0_8px_24px_rgba(12,62,118,0.10)] backdrop-blur">
         <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -194,25 +410,302 @@ export default function CalculatorHome({
             </h2>
           </div>
 
-          {/* Patient Profile Quick Selector */}
-          <div className="flex items-center gap-1">
-            <UserCheck className="h-3 w-3 text-[#0f5ba7]" />
-            <select
-              aria-label="Active Patient Profile"
-              value={settings.activeProfileId}
-              onChange={(e) => onSelectProfile(e.target.value)}
-              className="max-w-[125px] truncate rounded-full border border-sky-200 bg-sky-50/90 px-2 py-0.5 text-[11px] font-bold text-[#0c3c72] outline-none"
+          {/* Custom UI-Matched Common / Personal Dropdown */}
+          <div ref={modeDropdownRef} className="relative">
+            <button
+              type="button"
+              aria-label="Details Mode"
+              aria-expanded={modeDropdownOpen}
+              onClick={() => setModeDropdownOpen((o) => !o)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50/90 px-2.5 py-1 text-[11px] font-bold text-[#0c3c72] shadow-2xs transition hover:bg-sky-100/80 active:scale-95"
             >
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              <UserCheck className="h-3 w-3 text-[#0f5ba7]" />
+              <span>{detailsMode === 'personal' ? 'Personal' : 'Common'}</span>
+              <ChevronDown
+                className={`h-3 w-3 text-[#0f5ba7] transition-transform duration-200 ${
+                  modeDropdownOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {modeDropdownOpen && (
+              <div className="absolute right-0 top-full z-40 mt-1.5 w-32 overflow-hidden rounded-2xl border border-sky-200/90 bg-white p-1 shadow-[0_12px_28px_rgba(12,62,118,0.18)]">
+                {(['common', 'personal'] as const).map((mode) => {
+                  const active = detailsMode === mode
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        setDetailsMode(mode)
+                        setModeDropdownOpen(false)
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-[11px] font-bold transition ${
+                        active
+                          ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-xs'
+                          : 'text-[#0c2749] hover:bg-sky-50'
+                      }`}
+                    >
+                      <span>{mode === 'personal' ? 'Personal' : 'Common'}</span>
+                      {active && <Check className="h-3 w-3" />}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="space-y-2">
+          {/* Personal Information Section (Name, Rank, DOB) */}
+          {detailsMode === 'personal' && (
+            <div className="space-y-2 rounded-2xl border border-sky-200/90 bg-sky-50/60 p-2.5">
+              {/* Name */}
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#dcebfb] bg-white px-2.5 py-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#dceeff] text-[#0c4a8a]">
+                    <User className="h-3.5 w-3.5" />
+                  </div>
+                  <label
+                    htmlFor="person-name-input"
+                    className="text-[12px] font-bold text-[#0e294b]"
+                  >
+                    Name
+                  </label>
+                </div>
+                <input
+                  id="person-name-input"
+                  type="text"
+                  value={personName}
+                  onChange={(e) => setPersonName(e.target.value)}
+                  placeholder="Enter name"
+                  className="w-40 rounded-lg border border-[#8aa4c2] bg-white px-2.5 py-1 text-xs font-bold text-[#0c2340] outline-none focus:border-[#0a5ba6] sm:w-56"
+                />
+              </div>
+
+              {/* Rank & DOB */}
+              <div className="grid grid-cols-2 gap-2">
+                <div
+                  ref={rankDropdownRef}
+                  className="relative flex flex-col gap-1 rounded-xl border border-[#dcebfb] bg-white px-2.5 py-1.5"
+                >
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#0e294b]">
+                    <Award className="h-3 w-3 text-[#0c4a8a]" />
+                    Rank
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Select Rank"
+                    aria-expanded={rankDropdownOpen}
+                    onClick={() => setRankDropdownOpen((o) => !o)}
+                    className="flex w-full items-center justify-between rounded-lg border border-[#8aa4c2] bg-sky-50/50 px-2.5 py-1 text-xs font-bold text-[#0c2340] transition hover:border-[#0a5ba6]"
+                  >
+                    <span>{personRank}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-[#0f5ba7] transition-transform duration-200 ${
+                        rankDropdownOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {rankDropdownOpen && (
+                    <div className="absolute left-0 top-full z-40 mt-1 w-full overflow-hidden rounded-2xl border border-sky-200/90 bg-white p-1 shadow-[0_12px_28px_rgba(12,62,118,0.18)]">
+                      {RANK_OPTIONS.map((rank) => {
+                        const active = personRank === rank
+                        return (
+                          <button
+                            key={rank}
+                            type="button"
+                            onClick={() => {
+                              setPersonRank(rank)
+                              setRankDropdownOpen(false)
+                            }}
+                            className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                              active
+                                ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-xs'
+                                : 'text-[#0c2749] hover:bg-sky-50'
+                            }`}
+                          >
+                            <span>{rank}</span>
+                            {active && <Check className="h-3 w-3" />}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Hybrid Manual + UI-Matched Calendar DOB */}
+                <div
+                  ref={dobCalendarRef}
+                  className="relative flex flex-col gap-1 rounded-xl border border-[#dcebfb] bg-white px-2.5 py-1.5"
+                >
+                  <label
+                    htmlFor="person-dob-input"
+                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e294b]"
+                  >
+                    <Calendar className="h-3 w-3 text-[#0c4a8a]" />
+                    DOB
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      id="person-dob-input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={personDob}
+                      onChange={(e) => handleDobManualChange(e.target.value)}
+                      placeholder="DD/MM/YYYY"
+                      className="min-w-0 flex-1 rounded-lg border border-[#8aa4c2] bg-white px-2 py-1 text-[11px] font-bold text-[#0c2340] outline-none focus:border-[#0a5ba6]"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Open DOB Calendar"
+                      onClick={() => setDobCalendarOpen((o) => !o)}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-[#0a5ba6] transition hover:bg-sky-100 active:scale-95"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {dobCalendarOpen && (
+                    <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-2xl border border-sky-200/90 bg-white p-2.5 shadow-[0_14px_34px_rgba(12,62,118,0.22)]">
+                      {/* Month & Year Controls */}
+                      <div className="mb-2 flex items-center justify-between gap-1">
+                        <button
+                          type="button"
+                          aria-label="Previous Month"
+                          onClick={() => {
+                            if (calMonth === 0) {
+                              setCalMonth(11)
+                              setCalYear((y) => Math.max(1940, y - 1))
+                            } else {
+                              setCalMonth((m) => m - 1)
+                            }
+                          }}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-[#0c3c72] hover:bg-sky-100"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+
+                        <div className="flex items-center gap-1">
+                          <select
+                            aria-label="Birth Month"
+                            value={calMonth}
+                            onChange={(e) => setCalMonth(Number(e.target.value))}
+                            className="rounded-lg border border-sky-200 bg-sky-50/70 px-1.5 py-0.5 text-[11px] font-bold text-[#0c3c72] outline-none"
+                          >
+                            {[
+                              'Jan',
+                              'Feb',
+                              'Mar',
+                              'Apr',
+                              'May',
+                              'Jun',
+                              'Jul',
+                              'Aug',
+                              'Sep',
+                              'Oct',
+                              'Nov',
+                              'Dec',
+                            ].map((mName, idx) => (
+                              <option key={mName} value={idx}>
+                                {mName}
+                              </option>
+                            ))}
+                          </select>
+
+                          <select
+                            aria-label="Birth Year"
+                            value={calYear}
+                            onChange={(e) => setCalYear(Number(e.target.value))}
+                            className="rounded-lg border border-sky-200 bg-sky-50/70 px-1.5 py-0.5 text-[11px] font-bold text-[#0c3c72] outline-none"
+                          >
+                            {Array.from(
+                              { length: new Date().getFullYear() - 1939 },
+                              (_, i) => new Date().getFullYear() - i
+                            ).map((yr) => (
+                              <option key={yr} value={yr}>
+                                {yr}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label="Next Month"
+                          onClick={() => {
+                            if (calMonth === 11) {
+                              setCalMonth(0)
+                              setCalYear((y) =>
+                                Math.min(new Date().getFullYear(), y + 1)
+                              )
+                            } else {
+                              setCalMonth((m) => m + 1)
+                            }
+                          }}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-[#0c3c72] hover:bg-sky-100"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Weekday Headers */}
+                      <div className="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400">
+                        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+                          <div key={d} className="py-1">
+                            {d}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Days Grid */}
+                      <div className="grid grid-cols-7 gap-0.5 text-center text-[11px] font-bold tabular-nums">
+                        {(() => {
+                          const firstDay = new Date(
+                            calYear,
+                            calMonth,
+                            1
+                          ).getDay()
+                          const daysInMonth = new Date(
+                            calYear,
+                            calMonth + 1,
+                            0
+                          ).getDate()
+                          const cells: React.ReactNode[] = []
+                          for (let i = 0; i < firstDay; i++) {
+                            cells.push(<div key={`empty-${i}`} />)
+                          }
+                          for (let d = 1; d <= daysInMonth; d++) {
+                            const formatted = `${String(d).padStart(2, '0')}/${String(
+                              calMonth + 1
+                            ).padStart(2, '0')}/${calYear}`
+                            const isSelected = personDob === formatted
+                            cells.push(
+                              <button
+                                key={d}
+                                type="button"
+                                onClick={() => handleSelectCalendarDay(d)}
+                                className={`flex h-7 w-full items-center justify-center rounded-lg transition ${
+                                  isSelected
+                                    ? 'bg-gradient-to-r from-[#074282] to-[#0f6bc0] text-white shadow-xs'
+                                    : 'text-[#0c2749] hover:bg-sky-50'
+                                }`}
+                              >
+                                {d}
+                              </button>
+                            )
+                          }
+                          return cells
+                        })()}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           {/* Row 1: Age */}
           <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dcebfb] bg-gradient-to-r from-[#eff7ff] to-[#f8fbff] px-2.5 py-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -394,7 +887,22 @@ export default function CalculatorHome({
         <div className="mt-3 flex flex-col items-center">
           <button
             type="button"
-            onClick={onCalculateAndRecord}
+            onClick={() => {
+              setCalcAnimKey((k) => k + 1)
+              setGaugeFromZero(true)
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => setGaugeFromZero(false))
+              })
+              onCalculateAndRecord(
+                detailsMode === 'personal'
+                  ? {
+                      name: personName,
+                      rank: personRank,
+                      dob: personDob,
+                    }
+                  : undefined
+              )
+            }}
             className="group relative flex w-full items-center justify-between rounded-full bg-gradient-to-r from-[#0264c8] via-[#06969c] to-[#0ca638] px-5 py-2.5 text-white shadow-[0_6px_16px_rgba(8,126,139,0.35)] transition hover:brightness-105 active:scale-[0.99]"
           >
             <span className="w-4" />
@@ -455,7 +963,14 @@ export default function CalculatorHome({
               Ideal Weight
             </span>
             <div className="mt-1 text-[15px] font-extrabold leading-none text-[#0c4a23] tabular-nums">
-              {formatWeightNumber(result.idealWeightKg, settings.unitSystem)}{' '}
+              <AnimatedNumber
+                triggerKey={calcAnimKey}
+                value={
+                  isImperial
+                    ? result.idealWeightKg * 2.20462
+                    : result.idealWeightKg
+                }
+              />{' '}
               <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
@@ -469,7 +984,14 @@ export default function CalculatorHome({
               Current Weight
             </span>
             <div className="mt-1.5 text-[15px] font-extrabold leading-none text-[#082444] tabular-nums">
-              {formatWeightNumber(result.currentWeightKg, settings.unitSystem)}{' '}
+              <AnimatedNumber
+                triggerKey={calcAnimKey}
+                value={
+                  isImperial
+                    ? result.currentWeightKg * 2.20462
+                    : result.currentWeightKg
+                }
+              />{' '}
               <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
@@ -483,31 +1005,52 @@ export default function CalculatorHome({
               +10% Weight
             </span>
             <div className="mt-1 text-[15px] font-extrabold leading-none text-[#6b3406] tabular-nums">
-              {formatWeightNumber(result.plus10WeightKg, settings.unitSystem)}{' '}
+              <AnimatedNumber
+                triggerKey={calcAnimKey}
+                value={
+                  isImperial
+                    ? result.plus10WeightKg * 2.20462
+                    : result.plus10WeightKg
+                }
+              />{' '}
               <span className="text-[10px] font-bold">{unitLabel}</span>
             </div>
           </div>
 
           {/* Card D: Weight Status */}
           <div
-            className={`flex flex-col items-center justify-between rounded-2xl border px-1 py-2 text-center transition ${statusTheme.cardBg} ${
+            className={`flex flex-col items-center justify-between rounded-2xl border px-1 py-2 text-center transition-colors duration-300 ${statusTheme.cardBg} ${
               activeSubFocus === 'status' ? 'ring-2 ring-[#0b5fa6]' : ''
             }`}
           >
-            <HeartPulse className={`h-4 w-4 ${statusTheme.heartColor}`} />
+            <HeartPulse className={`h-4 w-4 transition-colors duration-300 ${statusTheme.heartColor}`} />
             <span className="mt-0.5 text-[10px] font-bold leading-tight text-[#2b1b3d]">
               Weight Status
             </span>
             <span
-              className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold leading-tight ${statusTheme.pillBg}`}
+              className={`mt-1 rounded-full px-2 py-0.5 text-[9px] font-extrabold leading-tight transition-colors duration-300 ${statusTheme.pillBg}`}
             >
               {result.status}
             </span>
-            <span
-              className={`mt-0.5 text-[8.5px] font-extrabold leading-tight tabular-nums ${statusTheme.deltaColor}`}
+            <div
+              key={result.status === 'Overweight' ? `ow-${calcAnimKey}` : 'normal'}
+              className={`mt-1 font-extrabold leading-none tabular-nums transition-colors duration-300 ${statusTheme.deltaColor} ${
+                result.status === 'Overweight'
+                  ? `text-[22px] ${calcAnimKey > 0 ? 'animate-overweight-grow' : ''}`
+                  : 'text-[13px]'
+              }`}
             >
-              {statusTheme.deltaText}
-            </span>
+              <AnimatedNumber
+                triggerKey={calcAnimKey}
+                value={
+                  isImperial
+                    ? result.diffFromPlus10Kg * 2.20462
+                    : result.diffFromPlus10Kg
+                }
+                showSign
+              />{' '}
+              <span className="text-[10px] font-bold">{unitLabel}</span>
+            </div>
           </div>
         </div>
 
@@ -516,17 +1059,19 @@ export default function CalculatorHome({
           {/* Floating Marker Callout */}
           <div className="relative h-7">
             <div
-              className={`absolute transition-all duration-300 ${
-                markerPercent <= 18
+              className={`absolute ${
+                gaugeFromZero ? 'transition-none' : 'transition-all duration-1000 ease-out'
+              } ${
+                (gaugeFromZero ? 0 : markerPercent) <= 18
                   ? 'left-0'
                   : markerPercent >= 82
                     ? 'right-0'
                     : '-translate-x-1/2'
               }`}
               style={
-                markerPercent <= 18 || markerPercent >= 82
+                (gaugeFromZero ? 0 : markerPercent) <= 18 || markerPercent >= 82
                   ? undefined
-                  : { left: `${markerPercent}%` }
+                  : { left: `${gaugeFromZero ? 0 : markerPercent}%` }
               }
             >
               <div
@@ -538,7 +1083,13 @@ export default function CalculatorHome({
           </div>
 
           {/* 3-Zone Gradient Bar */}
-          <div className="relative h-3 w-full rounded-full bg-gradient-to-r from-[#0ea5e9] via-[#22c55e] via-55% to-[#ef4444] shadow-inner">
+          <div className="relative h-3 w-full rounded-full bg-slate-200/70 shadow-inner">
+            <div
+              key={`bar-${calcAnimKey}`}
+              className={`h-full w-full rounded-full bg-gradient-to-r from-[#0ea5e9] via-[#22c55e] via-55% to-[#ef4444] ${
+                calcAnimKey > 0 ? 'animate-gauge-sweep' : ''
+              }`}
+            />
             {/* Zone Divider Ticks */}
             <div
               className="absolute top-0 h-3 w-0.5 bg-white/80"
@@ -550,9 +1101,11 @@ export default function CalculatorHome({
             />
             {/* Marker Dot */}
             <div
-              className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-3 border-white bg-[#15803d] shadow-md transition-all duration-300"
+              className={`absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-3 border-white bg-[#15803d] shadow-md ${
+                gaugeFromZero ? 'transition-none' : 'transition-all duration-1000 ease-out'
+              }`}
               style={{
-                left: `${markerPercent}%`,
+                left: `${gaugeFromZero ? 0 : markerPercent}%`,
                 backgroundColor:
                   result.status === 'Overweight'
                     ? '#dc2626'

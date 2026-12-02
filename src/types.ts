@@ -48,6 +48,11 @@ export interface WeightCheckRecord {
   checkNumber: number
   timestamp: string
   profileName: string
+  personName?: string
+  armyNo?: string
+  rank?: string
+  trade?: string
+  dob?: string
   age: number
   heightCm: number
   weightKg: number

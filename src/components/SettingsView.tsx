@@ -3,14 +3,22 @@ import {
   Check,
   Database,
   Eye,
+  EyeOff,
+  Lock,
   Plus,
   Ruler,
   Settings2,
+  ShieldCheck,
   Sliders,
   Trash2,
   UserPlus,
   Users,
 } from 'lucide-react'
+import {
+  AUTH_STORAGE_KEY,
+  hashPassword,
+  loadStoredAuth,
+} from './AuthGate'
 import { AppSettings, PatientProfile, WeightCheckRecord } from '../types'
 
 interface SettingsViewProps {
@@ -45,6 +53,52 @@ export default function SettingsView({
   const [showAddForm, setShowAddForm] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [savedToast, setSavedToast] = useState<string | null>(null)
+
+  const [authUsername, setAuthUsername] = useState(
+    () => loadStoredAuth()?.username ?? ''
+  )
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [showPasswords, setShowPasswords] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+
+  const handleSaveCredentials = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAuthError(null)
+    const trimmedUser = authUsername.trim()
+    if (!trimmedUser) {
+      setAuthError('Username cannot be empty.')
+      return
+    }
+
+    const existing = loadStoredAuth()
+    if (existing) {
+      if (!currentPassword) {
+        setAuthError('Enter your current password to save changes.')
+        return
+      }
+      const currentHash = await hashPassword(currentPassword)
+      if (currentHash !== existing.passwordHash) {
+        setAuthError('Current password is incorrect.')
+        return
+      }
+    } else if (!newPassword) {
+      setAuthError('Please enter a new password.')
+      return
+    }
+
+    const nextHash = newPassword
+      ? await hashPassword(newPassword)
+      : existing!.passwordHash
+
+    localStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({ username: trimmedUser, passwordHash: nextHash })
+    )
+    setCurrentPassword('')
+    setNewPassword('')
+    triggerToast('Username & password updated')
+  }
 
   const triggerToast = (msg: string) => {
     setSavedToast(msg)
@@ -541,6 +595,106 @@ export default function SettingsView({
             )}
           </div>
         </div>
+      </section>
+
+      {/* Section 5: Change Username & Password */}
+      <section className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_10px_30px_rgba(12,62,118,0.10)] sm:p-5">
+        <div className="mb-3.5 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-[#0a5ba6]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#0c2749] sm:text-lg">
+                App Login &amp; Password
+              </h2>
+              <p className="text-xs font-medium text-slate-500">
+                Change your unlock username or password
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowPasswords((s) => !s)}
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+          >
+            {showPasswords ? (
+              <EyeOff className="h-3.5 w-3.5" />
+            ) : (
+              <Eye className="h-3.5 w-3.5" />
+            )}
+            {showPasswords ? 'Hide' : 'Show'}
+          </button>
+        </div>
+
+        <form onSubmit={handleSaveCredentials} className="space-y-2.5">
+          <div>
+            <label
+              htmlFor="settings-auth-username"
+              className="mb-1 block text-xs font-bold text-[#0c2749]"
+            >
+              Username
+            </label>
+            <input
+              id="settings-auth-username"
+              type="text"
+              value={authUsername}
+              onChange={(e) => setAuthUsername(e.target.value)}
+              placeholder="Enter username"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0c2749] outline-none focus:border-[#0a5ba6]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="settings-current-password"
+                className="mb-1 block text-xs font-bold text-[#0c2749]"
+              >
+                Current Password
+              </label>
+              <input
+                id="settings-current-password"
+                type={showPasswords ? 'text' : 'password'}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Required to verify"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0c2749] outline-none focus:border-[#0a5ba6]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="settings-new-password"
+                className="mb-1 block text-xs font-bold text-[#0c2749]"
+              >
+                New Password (optional)
+              </label>
+              <input
+                id="settings-new-password"
+                type={showPasswords ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Leave blank to keep"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0c2749] outline-none focus:border-[#0a5ba6]"
+              />
+            </div>
+          </div>
+
+          {authError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+              {authError}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#074282] to-[#0f6bc0] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 active:scale-[0.99]"
+          >
+            <Lock className="h-3.5 w-3.5" />
+            Save Login Details
+          </button>
+        </form>
       </section>
     </div>
   )
