@@ -22,6 +22,7 @@ import {
   WeightCheckRecord,
   WeightStatusType,
 } from '../types'
+import { exportHistoryToExcel } from '../utils/excelExport'
 
 interface HistoryViewProps {
   history: WeightCheckRecord[]
@@ -87,116 +88,7 @@ export default function HistoryView({
   }, [filteredHistory])
 
   const exportExcel = () => {
-    if (history.length === 0) return
-    const escapeHtml = (val: string | number) =>
-      String(val)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-
-    const headers: { label: string; html: string }[] = [
-      { label: 'S No', html: 'S No' },
-      { label: 'Rank', html: 'Rank' },
-      { label: 'Name', html: 'Name' },
-      { label: 'DOB', html: 'DOB' },
-      { label: 'Age', html: 'Age' },
-      { label: 'Height', html: 'Height' },
-      {
-        label: 'Auth Body Weight (Max)',
-        html: 'Auth Body<br/>Weight<br/>(Max)',
-      },
-      {
-        label: 'Possible WT (+10%)',
-        html: 'Possible<br/>WT<br/>(+10%)',
-      },
-      { label: 'Actual WT', html: 'Actual WT' },
-      {
-        label: 'Over Wt (Beyond +10%)',
-        html: 'Over Wt<br/>(Beyond<br/>+10%)',
-      },
-      {
-        label: '% Over Wt (Wrt IBW)',
-        html: '% Over Wt<br/>(Wrt IBW)',
-      },
-    ]
-    const rows = history.map((r, idx) => {
-      const overBeyondPlus10 =
-        r.weightKg > r.plus10Kg
-          ? Number((r.weightKg - r.plus10Kg).toFixed(2))
-          : 0
-      const pctOverIbw =
-        r.weightKg > r.idealKg && r.idealKg > 0
-          ? `${(((r.weightKg - r.idealKg) / r.idealKg) * 100).toFixed(1)}%`
-          : '0%'
-
-      return [
-        idx + 1,
-        r.rank || '',
-        r.personName ?? (r.rank ? '' : r.profileName || ''),
-        r.dob || '',
-        r.age,
-        r.heightCm,
-        r.idealKg,
-        r.plus10Kg,
-        r.weightKg,
-        overBeyondPlus10,
-        pctOverIbw,
-      ]
-    })
-
-    const totalIdealCount = history.filter(
-      (r) => r.status === 'Ideal Range'
-    ).length
-    const totalOverCount = history.filter(
-      (r) => r.status === 'Overweight'
-    ).length
-
-    const headerHtml = headers
-      .map(
-        (h) =>
-          `<th style="font-weight:bold;background-color:#dcebfb;color:#0c2749;border:1px solid #94a3b8;padding:8px 10px;text-align:center;vertical-align:middle;white-space:normal;">${h.html}</th>`
-      )
-      .join('')
-
-    const bodyHtml = rows
-      .map(
-        (row) =>
-          `<tr>${row
-            .map(
-              (cell) =>
-                `<td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;vertical-align:middle;">${escapeHtml(cell)}</td>`
-            )
-            .join('')}</tr>`
-      )
-      .join('')
-
-    const summaryHtml = `
-      <tr>
-        <td colspan="9"></td>
-        <td style="font-weight:bold;color:#0c2749;padding:5px 8px;text-align:left;">Total ideal weight = ${totalIdealCount}</td>
-        <td></td>
-      </tr>
-      <tr>
-        <td colspan="9"></td>
-        <td style="font-weight:bold;color:#dc2626;padding:5px 8px;text-align:left;">Total over weight = ${totalOverCount}</td>
-        <td></td>
-      </tr>
-    `
-
-    const html = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Doctor Weight Chart</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table border="1" cellspacing="0" cellpadding="0"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}${summaryHtml}</tbody></table></body></html>`
-
-    const blob = new Blob([html], {
-      type: 'application/vnd.ms-excel;charset=utf-8;',
-    })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'doctor-weight-history.xls'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    exportHistoryToExcel(history)
   }
 
   return (
